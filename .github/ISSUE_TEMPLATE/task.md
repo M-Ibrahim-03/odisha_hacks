@@ -1,12 +1,12 @@
 ---
-name: PaperShield task
+name: Second Look task
 about: One testable outcome for one teammate
 title: ""
 ---
 
 ## Outcome
 
-What can a student or teammate do when this is merged?
+What will a reviewer or student see? Which replay step or film beat proves it?
 
 ## Ownership
 
@@ -17,8 +17,8 @@ What can a student or teammate do when this is merged?
 
 ## Acceptance
 
-- PRD IDs and reference screen
+- FR and AT IDs, reference frame
 - First failing test
-- Input, action and expected result
-- Failure case
+- Input, action and expected state
+- Failure or uncertainty case
 - How a teammate can verify it on the combined build

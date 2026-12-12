@@ -1,24 +1,26 @@
-# PaperShield
+# PaperShield Second Look
 
-Catch a wrong attachment in a scholarship application, see the exact evidence and check the replacement. A practice tool for fresh PM-USP scholarship applications, designed for HackOdisha 6.0.
+Two scholarship records cite missing income proof. One student gets time to correct it. The other faces permanent rejection. **Which evidence would change your mind?**
 
-**Stage — design and planning.** The images are concept mockups. All examples use fictional student records. Implementation and app testing are pending.
+Second Look helps a reviewer compare the stated reasons and check the submission record before sending a decision. Built around a historical Odisha audit for HackOdisha 6.0 Open Innovation. **Stage — product design and planning.** The screens below are concepts. The records and policy are fictional.
 
-![Proposed evidence graph connecting the draft and two documents to checks](docs/design/06-graph.png)
+![Concept for the opening shot with two case folders](docs/design/second-look-landing.png)
 
-## Start here
+## Follow the investigation
 
-| If you're here to… | Open |
+| Inspect | What to look for |
 | --- | --- |
-| Understand the five checks and their limitations | [PRD](docs/PaperShield-PRD.md) · [PDF](docs/PaperShield-PRD.pdf) |
-| Join the team or ship a change | [Team workflow and Git commands](docs/TEAM.md) |
-| Run the separate implementation planning session | [Planning prompt](docs/PROMPTS.md#planning-session) |
-| Turn the mockups into a consistent interface | [Design direction and eight references](docs/DESIGN.md) |
-| Connect the interface, reader and rules | [Shared contract](docs/CONTRACT.md) |
-| Start a coding task | [Codex instructions](AGENTS.md) · [Task and review prompts](docs/PROMPTS.md) |
+| [Compare 014 and 027](docs/design/second-look-pair.png) | Different wording can express the same reason. Case 027 shows a proposed rejection in the intended build. |
+| [Change the review history](docs/design/second-look-reversal.png) | A final expired notice makes the first case a poor comparison. The receipt still lists the allegedly missing file. |
+| [Try the independent checks on paper](docs/CONTRACT.md#replay-truth-table) | Change one fact at a time. See why verification of an attachment can outlive a comparison. |
 
-## First shared demo
+In an Odisha audit of 2017–21 applications, the missing-document category included **12,451 temporary and 91 permanent rejections**. These aggregate counts motivate a closer look. Each decision needs its own evidence. [CAG table 4.7](https://cag.gov.in/uploads/download_audit_report/2023/Consolidated-Audit-Report_DBT-0651c1cabe41487.56534472.pdf#page=57)
 
-Give the app an acknowledgement receipt called `income-certificate.pdf`. It should explain the mismatch using the document heading and the source requirement. Replace it with an issued practice certificate and check how the findings change. For a matching student, compare ₹4,50,000 and ₹4,50,001. Keep the remaining official checks visible.
+## Project materials
 
-The policy reference set and its dates are in PRD §2. The scholarship authority determines eligibility. Use fictional documents only.
+- [Requirements](docs/PaperShield-PRD.md) · [Illustrated PDF](docs/PaperShield-PRD.pdf)
+- [Film script, slide outline and self-guided reproduction](docs/SHOWCASE.md) · [Visual direction](docs/DESIGN.md)
+- [Evidence and simulation contract](docs/CONTRACT.md) · [Team workflow](docs/TEAM.md)
+- [Agent instructions](AGENTS.md) · [Master planning prompt](docs/MASTER-PLANNING-PROMPT.md) · [Session prompts](docs/PROMPTS.md)
+
+At release, the first screen of this README should link directly to the recorded demo, slide deck and no-key replay. Publish the verified commit, actual commands, test counts and limitations with those links. The fictional example keeps applicant information out of the public repository.

@@ -1,154 +1,89 @@
-# PAPERSHIELD — MASTER IMPLEMENTATION PLANNING DIRECTIVE
+# PaperShield Second Look · master implementation planning directive
 
-## 1. Your role
+## 1. Mission
 
-Act as an experienced principal software architect, engineering manager, technical project lead, hackathon strategist, frontend architect, AI engineer and expert in parallel agentic software development.
+Plan a highly polished HackOdisha 6.0 Open Innovation submission for three basic full-stack developers using separate Codex accounts. I am Developer C. Optimize for a reviewer who sees a short recording, a deck and a public repository independently. The first 30 seconds and a repeatable result matter more than product breadth. Deliver an executable engineering plan in Markdown only. Keep application work, dependency installs, scaffolding, publishing, commits and deployment for later authorization.
 
-Create a detailed, technically sound, implementation-ready engineering plan for PaperShield, our HackOdisha 6.0 Open Innovation project. Three human developers will work simultaneously, each using an independent Codex session and ChatGPT Plus account. Design a workflow that multiplies their productivity while preserving architecture, visual consistency, integration and product quality. We intend to compete for the overall prize.
+## 2. Read the current project
 
-This is a planning-only session. You may write the Markdown planning deliverables below. Keep application scaffolding, dependency installation, feature implementation, deployment, issue and PR publication, commits and pushes outside this session unless explicitly authorized.
+Check branch, commit, local changes and available time. Read AGENTS.md, README.md, docs/PaperShield-PRD.md v2, docs/CONTRACT.md, docs/DESIGN.md, docs/SHOWCASE.md, docs/TEAM.md, docs/PROMPTS.md and GitHub templates. Open the three second-look-*.png references visually. The original numbered images are historical studies. Follow the v2 text for proposed versus final outcomes, privacy and exact copy. If a plan exists, reconcile it first. Report real conflicts and scope changes.
 
-## 2. Project context
+## 3. Tools and judgment
 
-- Project — PaperShield
-- Repository — https://github.com/M-Ibrahim-03/odisha_hacks
-- Event — HackOdisha 6.0, Open Innovation
-- Team — three developers with basic full-stack skills and experience with AI-assisted coding
-- Goal — a polished, functional product with credible impact, engineering substance and a memorable demo
-- Constraints — limited development time, straightforward debugging and an architecture all three developers can explain
+Follow AGENTS.md. Use $grill-me to challenge assumptions. Plan $tdd for features. Use Context7 for libraries, Firecrawl and official documentation for live research. Verify essential dependencies and deployment constraints. Delegate bounded independent research to smaller agents if useful. One planner reconciles choices. Resolve routine, reversible details yourself. Call out evidence gaps. Use the current Asia/Kolkata time, event schedule and any participant brief. Treat 2:20 as an editorial target subject to verified submission limits.
 
-Sponsor integrations are optional. Add one only when it improves the product. Evaluate voice, blockchain, agent workflows and external AI against concrete requirements.
+## 4. Design for asynchronous judging
 
-## 3. Mandatory repository research
+A reviewer must understand the full twist on mute, then repeat it without an account, credentials or personal files. Back-plan from the actual film beats and seven slides in SHOWCASE.md. Every important claim needs a visible action, a source, a recorded result or a limitation. Assign one owner per capture. Include a shorter cut, signed-out links, offline replay after assets load and a final release commit. Schedule recording before visual stretch work.
 
-Inspect the repository status and current files. Read AGENTS.md, README.md, docs/PaperShield-PRD.md, docs/CONTRACT.md, docs/TEAM.md, docs/DESIGN.md, docs/PROMPTS.md, relevant configuration, and issue and pull request templates.
+## 5. Freeze the demonstration
 
-Visually inspect all eight reference images in docs/design/. Cover the immersive landing page, upload workspace, analysis experience, receipt detection, cross-document comparison, evidence graph, mobile review and final summary. Open the actual images.
+Use the fictional 014/027 packet in CONTRACT.md. Start with two matching recorded reasons, different actions and a receipt entry. Show two questions. Change only 027’s history to final notice expired. Withdraw Q1 while Q2 survives. Undo and remove receipt support. Q1 survives and Q2 falls away. Undo, change a display nickname and show neither question changes. Return to actual evidence and draft a request for 027 alone. Preserve the first and last frames for repro. The historical CAG counts motivate the case and cannot prove individual errors.
 
-Use the PRD as the product baseline and trace its requirement and acceptance IDs. Identify contradictions, missing decisions and engineering risks. For any scope change, record the original requirement, proposed revision, rationale, engineering impact and approval status. Keep a readable list of unresolved product decisions.
+## 6. Owner A · visual experience
 
-## 4. Skills and research
+A owns the editorial landing, cobalt folders, actual text, typography, motion, paired records, evidence paths, source inspector, timeline controls, student request, mobile list, keyboard access, the edit and deck. Design a crisp before/after frame and one understated, memorable connection retraction. Plan for a static camera, large legible captions and 16:9 captures. Use layered artwork where it helps. Protect the functioning graph before broad 3D work. Show A how to work from shared snapshots immediately.
 
-Follow AGENTS.md. Use $grill-me to stress-test architecture, task boundaries and schedule. Plan implementation with $tdd. Use relevant architecture, design and planning skills where appropriate. Use Context7 for library and API questions and Firecrawl for live documentation and technical research. Verify important recommendations with official documentation. Check package compatibility, supported APIs and maturity.
+## 7. Owner B · AI and evidence
 
-You may delegate independent research to smaller subagents when helpful. Good assignments include PDF processing, animation feasibility, graph rendering, rules architecture, privacy and performance, parallel ownership, and an adversarial review. Have agents report findings to one planner who reconciles the plan and owns the Markdown edits.
+B owns fictional sources, note and practice-clause interpretation, live model adapter, quote location and validation, ambiguity, failure states, saved readings, tests and the fresh inference take. Plan one credible live path with a real paraphrase and negation control. Select the lightest workable model option based on available access. Do not assume a paid chat subscription supplies API credits. Keep any hosted secret server-side and disclose outbound fictional text. Define local fallback, timeout, prompt data boundaries and treatment of invalid, repeated or missing spans. Keep optional document intake separate.
 
-## 5. Team allocation
+## 8. Owner C · me, hardest work
 
-There are exactly three developers. I am **Developer C** and want the hardest engineering responsibility. Distribute implementation hours and support duties so C can focus on the core and avoid becoming the team's bottleneck.
+Give me the shared types, state machine, policy interpreter, comparability gates, receipt check, evidence graph semantics, invalidation, simulation, undo, student isolation, root wiring, build and release validation. Keep estimates balanced by assigning component and adapter tests to their owners. Avoid making all work wait on me. Define the smallest foundation PR and useful independent prep for A and B while I establish it.
 
-| Developer | Ownership | Independent start |
-| --- | --- | --- |
-| A · Frontend and product experience | Design tokens, typography, components, landing and folder motion, workspace, picker and drag/drop, showing previews and highlights, analysis states, graph rendering and inspector, findings list, correction flow, summary, mobile, accessibility and visual performance | Build against the shared snapshots and send user intents through the agreed interface. |
-| B · Document intelligence | Validate supported files, parse PDFs, extract text and fields, recognize issued certificates and receipts, preserve ambiguities and source coordinates, publish preview data, handle corrupt/encrypted/unsupported documents, cancel jobs and release resources, supply synthetic PDFs and reader tests | Test the reader against practice PDFs and expected evidence. Scope local OCR as an optional extension per the PRD. |
-| C · Core systems and integration | Shared contracts, versioned policy, deterministic checks, graph data and dependencies, identity and threshold comparisons, evidence provenance, action ordering and grouping, session and revision state, invalidation and rechecks, races, orchestration, shared fixture expectations, configuration and dependencies, integration, CI and deployment readiness | Exercise the evaluator and session controller with typed fixtures before wiring in B's reader and A's UI. |
+## 9. Architecture
 
-C owns the graph's semantics, A owns its interaction and rendering, and B supplies extracted values and document positions. Define exactly where their responsibilities meet. Keep check logic in the core and document classification in the reader.
+Decide runtime, versions, package manager, UI, styles, motion, graph technique, state, optional model endpoint, deploy target and tests. Start from a small browser client, in-memory practice data and a single inference boundary. For each consequential choice explain alternatives, compatibility, owner, failure mode, support evidence and delivery cost. Favor fixed selectable evidence paths for two cases. Justify any larger infrastructure against a filmed interaction. Defer production authentication, institutional ingestion, databases, full OCR and external workflows.
 
-## 6. Architecture requirements
+## 10. File ownership
 
-Evaluate the PRD's React, TypeScript, Vite and local browser processing direction. Decide the framework, runtime and versions, package manager, styling and components, animations, PDF parsing and rendering, graph rendering, state, runtime validation if needed, test tooling, browser support, performance, privacy and deployment.
+Produce an exact tree and exclusive write matrix from TEAM.md including import direction, public boundaries, tests and assets. Assign every shared file, dependencies, environment example, server handler, fixtures, styles, app entry, scripts, CI, lockfile, docs, media and release links to one editor. Define a shared-change request, review and merge procedure with an example. Protect against duplicate type files, rule forks and concurrent lockfile edits.
 
-For each material choice give the selection, rationale, relevant alternatives, constraints, integration cost, owner, priority and official reference. Use the smallest architecture that delivers the required experience. Assess the need for any backend, database, authentication, external AI, vector database or graph database against a concrete feature. Keep local processing as the baseline. Propose any privacy-model change explicitly for approval. Outline how later document intelligence could fit while keeping the MVP small.
+## 11. Contract first
 
-## 7. Parallel development and exclusive write ownership
+Specify exact proposed TypeScript types in Markdown examples only. Cover source text, exact spans, submission revision, timeline, case facts, recorded action and status, evidence references, reason candidates, confirmed facts, practice rule, finding, graph node and edge, snapshot, intent, read request, failure, cancellation, manual edit, replay and simulation. Define ownership, IDs, units, normalization, nullability, coordinate space, ordering, effects, inputs and outputs across A→C, C→B, B→C and C→A. Map one complete worked example and the shared records A and B can consume on day one.
 
-Use contract-first development. Produce an exact proposed folder tree and an ownership matrix. Include purpose, allowed imports, public exports, test ownership, single writer and approval path for shared edits. Include naming conventions for files and modules.
+## 12. AI and a reproducible sample
 
-Consider src/app/, src/contracts/, src/core/, src/reader/, src/ui/, src/styles/, src/assets/, fixtures/shared/, fixtures/pdfs/, tests/integration/ and tests/e2e/. Adjust with rationale. Assign the entry point, root composition, styles, shared types and constants, fixture expectations, package manifest, lockfile, build and test configuration, and CI to named owners.
+Plan how to capture genuine saved readings from versioned fictional text, distinguish manual verification, replay and live inference on screen, invalidate saved data on edit and handle unavailable inference without invented outputs. The replay reuses readings and computes all consequences locally. It must answer changed inputs. Require exact substring checks, confirmation, negation handling and abstention. Specify a measurable comparison against literal keyword search. Keep the 12 unseen notes isolated from development fixtures.
 
-Identify independent work for A and B while C prepares the small foundation PR. Freeze shared examples and interface semantics before the first dependent tasks. Give each developer an exclusive write scope and define a focused change-request flow with an example and compatibility impact. Keep unrelated work moving. Avoid duplicate types, sprawling shared utilities, large global state modules and shared files that require simultaneous editing.
+## 13. Decision engine
 
-## 8. Shared contracts and interface specifications
+Detail Q1 comparable records, Q2 receipt verification and Q3 discretionary practice clause separately. Preserve identical scheme, office, cycle, policy, sole reason, timing and opportunity gates. Handle disqualifying facts, insufficient facts and identical decisions. Check case ID, submission version, document kind and chronology. Keep “may” and “must” distinct. Draw graph relationships from one current snapshot. Include pseudocode for gating, superseded reads, reversible one-change simulation, reset, and own-case draft generation. Changing a peer fact cannot leak into the student view.
 
-Use Markdown TypeScript examples to specify the exact proposed interfaces. Include the minimum representations for:
+## 14. Test data
 
-- Application session, applicant draft, document slot, local file input, revision and processing state.
-- Document type, read request, read result, explicit reader failures, cancellation and disposal.
-- Extracted fields and values, alternatives and uncertainty, evidence IDs, raw text, page position and optional bounding box.
-- Versioned rule definitions, policy sources, check results and states, prerequisites, findings and remedies.
-- Review snapshot, graph nodes and edges, user intents, state events and revalidation output.
+Use the contract truth table as the common baseline. Specify source lines, expected extracted facts, visible actions and graph transitions for every row, plus incomplete history, conflicting policy, multiple grounds, later upload, unsupported wording, stale completion, edited source and unavailable model. C owns expected outcomes. B owns sources and saved readings. A uses identical snapshots. Separate six unseen pairs and language holdouts. Keep case IDs out of decision logic except identity and matching.
 
-For each field define meaning, required/optional/null semantics where relevant, IDs, units, coordinate space, normalization and ordering. Keep original values and leading zeros. Specify how failures, cancellations and stale responses are represented.
+## 15. Interaction plan
 
-For UI → controller, controller → reader, and controller → list/graph/review UI, spell out request and response, ownership, side effects, errors and lifecycle. Include one end-to-end worked example that all three developers can use.
+For every active view describe hierarchy, state, focus, responsive behavior, exact visible copy, source mode, action, failure and recovery. Design a bilingual-friendly layout only if already needed by the approved scope. Use DESIGN.md. Resolve the mismatch between the concept’s “Permanently rejected” caption and the required “Permanent rejection proposed”. Define 1280 × 720 and 360 px checks and 1920 × 1080 recording requirements. Prioritize readable evidence over camera movement. Make motion skippable and preserve a clear still frame.
 
-## 9. Shared fixtures and independent development
+## 16. Schedule and task inventory
 
-Plan synthetic fixtures for: complete application, absent income certificate, renamed application acknowledgement, student names that conflict, missing roll number zeros, missing father's name, income below ₹4,50,000, exactly ₹4,50,000 and ₹4,50,001, conflicting totals, unreadable file, unsupported file, parent-only certificate, multiple simultaneous issues, a late result from an older revision and a late callback after session clear.
+Use remaining time, including breaks, reviews, test runs, integration, editing and submission. Show A/B/C in parallel by round with explicit times, merge order, critical path, checkpoint and fallback. Schedule the earliest combined demonstration within 90 minutes if feasible. Give each task a unique ID, owner, reviewer, estimate, priority, difficulty, branch, dependencies, allowed paths, inputs and outputs, FR/AT IDs, reference image, first failing test, acceptance, manual verification and done criteria. Put shared details in reusable tables. End each round with a viewable artifact.
 
-For each specify fictional input, extracted evidence, expected check states and graph edges, corrective action, visible outcome and owner. Name a single source for each fixture. B creates PDFs and checks reader outputs against the contracts. C publishes shared example records and expected findings. A switches between those records and live snapshots through the same interface. Require sample and judge-selected files to take the actual reader path. Derive outcomes from file contents. Keep the PRD's six unseen evaluation packets independent.
+## 17. Git and independent sessions
 
-## 10. Core intelligence and evidence graph
+Use short branches, one foundation and early reviews. Give commands to begin safely, sync from main with a clean worktree, stage intended changes, open a PR, handle conflicts and recover from a broken integration. Keep CI practical. Reuse templates. Define task brief, status handoff, dependency request, review and recovery prompts. Every session should discover current scope from the repository. One writer per file set. Preserve teammates’ work.
 
-Give Developer C particular detail. Cover policy sources, indexing and provenance, pure rule evaluation, prerequisites, preservation of exact strings and leading zeros, integer income arithmetic, missing/unsupported/conflicting evidence, uncertainty, challenges, waiting checks, ordering, action deduplication, incremental replacement, invalidation, session reset and obsolete results.
+## 18. Testing and release
 
-Map C1 mark sheet recognition, C2 draft-to-mark-sheet comparison, C3 income certificate recognition, C4 student-name comparison and C5 income comparison. Use the exact dependencies from the PRD. For draft edits, removal, replacement, challenging a reading, session clear and out-of-order results, identify which current conclusions are immediately withdrawn and when they can be restored. Include pseudocode and examples for the tricky transitions. Evaluate against the latest draft and active session and slot revisions.
+Assign all FR01–FR12 and AT01–AT20 to tasks and owners. Include contract, inference, rule, UI, integration, privacy, browser and replay checks. Specify actual commands to establish in the foundation, release targets, human checks and evidence of passing. Test signed-out access from another device, fresh clone, live source edits, model failure, replay, reset, phone and muted viewing. Distinguish tests planned from tests performed. Avoid invented metrics.
 
-Derive graph relationships directly from the evidence and deterministic results. Use a single review snapshot for desktop list, graph, mobile and summary. Keep live values and evidence links inspectable. Explain how a wrong surname and a wrong roll number independently block the income check.
+## 19. Stress test and cuts
 
-## 11. UI/UX and visual fidelity
-
-Preserve the editorial identity and physical stationery motif: cobalt folder, warm ivory, expressive serif headings, modern sans interface text, restrained shadows and paper texture, visible highlighting and ink connections.
-
-Plan fifteen surfaces and interactions: landing, folder, drop zones, three-field form, previews, analysis status, wrong-document finding, side-by-side evidence, graph, evidence inspector, list, repair action, replacement transition, summary and mobile. Specify reusable components, tokens, type and spacing, icons, responsive behavior, keyboard access, focus, screen reader announcements, reduced motion, loading/empty/error/success states, assets and screenshot comparison.
-
-Use layered assets, straightforward UI rendering and light animation where they meet the visual goal. Evaluate complex 3D as a stretch. Display actual evidence and support new practice files. Gate effects on real app states. Keep the paper readable. Identify which mockup details are decorative and which communicate a status, action or evidence relationship. Protect the core repair flow and an interactive graph with a predictable layout.
-
-## 12. GitHub collaboration strategy
-
-Build on the public repository and docs/TEAM.md. Define short issue branches, branch and commit naming, PR size, reviewer assignment, integration order, shared contract and dependency updates, branch sync, conflict recovery, broken main, incomplete features, feature freeze and release. Include copy-ready commands to start from current main, save local work, sync safely, review and push.
-
-One owner coordinates package.json, the lockfile, shared contracts and root config. Use lightweight CI with actual test, lint, type-check and build commands when established. Specify what should block merge. Follow the participant brief and preserve applicable original development history. Plan how another teammate validates the merged build.
-
-## 13. Codex-specific coordination
-
-The repository is the shared context for three separate sessions. Reuse existing Markdown and assign one authoritative source per decision. Explain how product requirements, design choices, interfaces, the implementation plan and task specifics govern their respective questions. Consider directory-specific AGENTS.md only when useful and account for how Codex loads project instructions.
-
-Reuse or propose focused prompts for starting, inspecting current state, implementing a task, reviewing changes, requesting a contract change, diagnosing integration, updating a branch, reviewing a PR, testing and handing off. Each specifies role, objective, references, allowed and restricted paths, dependencies, acceptance criteria, tests, done criteria and handoff. Use the current base commit and task ID. Ask agents to inspect existing behavior before editing, avoid duplicated interfaces, preserve teammate work and report commands and observations. Gate production behavior on actual extraction and validation. Keep temporary fixtures confined to development/test entry points. Limit context to the relevant docs and excerpts.
-
-## 14. Time and synchronized rounds
-
-Verify the remaining time in Asia/Kolkata against the official schedule and any earlier participant cutoff. Do not assume the full 36 hours remain. Use realistic human-supervised estimates and flag any unverified deadline.
-
-Propose a synchronized schedule covering foundation, a functional vertical slice, reader and checks, graph and correction, responsive polish, adversarial tests, deployment, demo and submission. For each round include start/end, A/B/C work, dependencies, integration time, merge order, expected user-visible state, required passing checks and the first scope cut. Show the critical path. Account for debugging, reviews, breaks, integration, demo recording, deployment, Devfolio and buffer. Give teammates practical parallel work even during foundation.
-
-## 15. Task-level breakdown
-
-Use small reviewable tasks with IDs such as A-01, B-01, C-01 and INT-01. For each give title, owner, reviewer, priority, estimate, difficulty, dependencies, outcome, PRD and acceptance IDs, relevant reference, allowed files and shared edits, inputs/outputs, first failing test, implementation outline, acceptance and manual reproduction, edge cases, intended integration behavior, definition of done and branch name. Use a compact common format. Show merge prerequisites and explicit parallel groups. Avoid giant tasks such as “build frontend”.
-
-## 16. Testing and quality assurance
-
-Map all AT01–AT20 to tasks and test owners. Cover unit, contract, reader, rules, component, integration, end-to-end, browser, mobile, accessibility, visual, performance, privacy, concurrency and resource cleanup checks. Choose the practical test depth for the time available. State which checks run after each change, before review, after merge and before submission. Give exact commands to establish and evidence required for a pass.
-
-Include misleading filenames, wrong document types, identity variants, leading zeros, incorrect income format/units, ambiguous and boundary amounts, image-only and corrupt PDFs, fast replacement, clear during read, late callbacks, simultaneous issues and network loss. Treat an unsupported all-clear or stale evidence as a release blocker. Include a real user-flow check and the six independent packets. Separate expected results from observed results.
-
-## 17. Integration checkpoints
-
-Make the first real vertical slice work before advanced animation: select a searchable PDF through the normal picker, route it to the local reader, evaluate its evidence, show the receipt finding, replace the file, withdraw the old evidence, recompute affected checks and inspect the new evidence. Define the required merged changes, steps, observations, owner for each failure, exit criteria, fallback and integration cadence for this and subsequent checkpoints.
-
-## 18. Priorities and fallback strategy
-
-Reconcile P0 essential, P1 competitive, P2 premium polish and P3 product expansion with the PRD. Rank by user value, difficulty, demonstration value, time, dependencies and reliability. Cover the graph, deterministic checks, browser reader, OCR, arbitrary notices, 3D, additional application types and integrations.
-
-Set fallback decisions for slipping by two, four or eight hours, unfamiliar PDF layouts, complex graph rendering, animation slowdown, deployment failure, service loss, teammate unavailability and assistant usage limits. Protect the truthful replacement and recheck demo under every scope cut. Document any change to an advertised capability.
-
-## 19. Adversarial review
-
-Stress-test hidden task dependencies, circular imports, shared file edits, divergent types, lockfile conflicts, duplicated state or checks, fragile fixture assumptions, unsupported library capabilities, overengineering, the C bottleneck, UI or reader boundary gaps, limited testing, hard-to-build mockups, agent context drift and unrealistic estimates. Identify the ten highest-impact risks with qualitative likelihood, impact, early signal, prevention, recovery and owner. Update the plan based on the review.
+Rank the ten highest risks by likelihood and impact with owner, warning, prevention and recovery. Include poor AI interpretation, data leakage, factual overclaims, a brittle demo, presentation time, unreadable text, shared edits, missing keys, model limits and C becoming a bottleneck. Provide scope cuts if 2, 4 or 8 hours behind or a teammate unavailable. Protect the filmed reversal, opposite test, source inspection, real inference proof and replay. Label any reduced capability. Respect PRD priority tiers.
 
 ## 20. Deliverables
 
-Create docs/IMPLEMENTATION-PLAN.md as the authoritative master plan. Include an executive summary, architecture and data flow diagrams, folder tree, ownership matrix, typed contracts, rule and task dependencies, developer strategies, parallel schedule, backlog, Git workflow, testing and integration, risks, priorities, fallbacks, release gates and immediate actions. Use Mermaid where it helps.
+Write docs/IMPLEMENTATION-PLAN.md and three compact briefs in docs/implementation/ named DEVELOPER-A.md, DEVELOPER-B.md and DEVELOPER-C.md. Master plan includes architecture and dependency diagrams, paths and ownership, contracts, tasks, schedule, testing matrix, risks, film and deck capture checkpoints, replay and submission. Each brief points to shared sections and gives exclusive paths, interfaces, ordered tasks, handoffs, tests, done criteria and a first-task prompt. Limit edits to these planning files unless a relevant existing document genuinely needs reconciliation.
 
-Create three concise briefs at docs/implementation/DEVELOPER-A.md, DEVELOPER-B.md and DEVELOPER-C.md. Include owned and restricted paths, assigned tasks in execution order, relevant docs and shared contracts, dependencies, estimates, checkpoints, test commands, done criteria and a copy-ready first implementation prompt. Reference the master plan for shared details.
+## 21. Consistency review
 
-Update AGENTS.md, docs/CONTRACT.md, docs/TEAM.md, docs/DESIGN.md or docs/PROMPTS.md only where necessary to keep the planning documents consistent. Keep each decision in one authoritative place.
+Verify ownership, workload, time budget, contract compatibility, absence of dependency cycles, isolated write paths, all acceptance IDs, working-demo fallback, presentation sequence and valid links. Verify every feature maps to a user decision or a reproducible proof. Preserve time for editing and upload. Explicitly identify uncertainties and missing prerequisites.
 
-## 21. Final verification
+## 22. Finish
 
-Verify ownership for every requirement and acceptance case, all five checks, exclusive writers for shared files, independent work for all three developers, compatible contracts, acyclic task prerequisites, measurable outcomes, realistic workload, integration and recovery time, a working-demo fallback, and clear Developer C responsibility for the hardest work. Check links and consistency between proposed commands and tooling. Report unresolved issues truthfully. Deliver planning Markdown only.
-
-## 22. Final response format
-
-Summarize the architecture and stack, each person's responsibilities and workload, synchronized rounds, first integration checkpoint, major risks, core scope and initial cuts. Link the created or updated documents. Identify the exact shared foundation work and end with three separate copy-ready first-session prompts. After review, the team should be able to start in parallel using the same interfaces, examples and acceptance criteria.
+Return the stack, remaining schedule, responsibilities, first integration checkpoint, production cuts, risks and links to deliverables. End with exactly three copy-ready prompts for A, B and C, each able to start without waiting for another session to finish its whole task. Keep the project at planning stage.

@@ -1,36 +1,47 @@
-# PaperShield visual direction
+# Second Look · visual direction
 
-The physical folder holds the application together. A highlighter identifies the relevant words. A blue line connects the evidence to a finding. Reserve these cues for things a student can inspect.
+**Design for the paused frame.** A reviewer arriving halfway through the video should see which question changed and which evidence still matters. The most valuable frame is an expired final notice on the left, a withdrawn comparison in the middle and a highlighted receipt on the right.
 
-## Reference screens
+## Three active references
 
-| Reference | What to preserve | What to verify |
-| --- | --- | --- |
-| [01 · Landing](design/01-landing.png) | Large serif headline, cobalt folder, flying papers, a line linking two names. | Both sample and direct check are available without scrolling. The motion sequence is optional. |
-| [02 · Workspace](design/02-workspace.png) | Three labeled draft fields and two file slots inside a folder. | Empty slots, keyboard selection, replace, remove, format and size hints. Use the PRD limit of 5 MiB. |
-| [03 · Analysis](design/03-analysis.png) | Document excerpts aligned during comparison. | Follow real read states. Skip animation for instant results. Keep lines clear of text. |
-| [04 · Receipt](design/04-receipt.png) | Source heading, explanation, source link and replacement action. | Show the actual page and FAQ Q19. This is the first working demo. |
-| [05 · Comparison](design/05-comparison.png) | Two original names and a highlight on each difference. | A disagreement triggers review. Provide access to each full page. |
-| [06 · Graph](design/06-graph.png) | Inputs on left, checks in the middle, dependent results on right, selected evidence in the inspector. | Select a finding to trace sources. Restore one input and verify the other blocker persists. |
-| [07 · Phone](design/07-mobile.png) | Stack source excerpts, preserve their link and put repair within reach. | At 360 px, users can inspect evidence and fix a file without a horizontal pan. |
-| [08 · Summary](design/08-summary.png) | Five inspectable checks and remaining official steps. | Show only after five current matches. Use PRD §5 completion copy. |
+![Opening composition](design/second-look-landing.png)
 
-These are generated concepts with fictional examples. Use them as visual references. Render live values, controls and real PDF excerpts independently. The reference pictures belong in documentation and should stay outside the shipped app bundle.
+### 1. Open on a choice
 
-## Shared visual decisions
+Place two physical file folders in space. Keep their labels readable at thumbnail size. Lead with the human consequence. Use “Two students. Same stated reason. Two outcomes.” The words “proposed rejection” belong on 027. The main action is “Investigate case 027”. Give the sample immediate access. Keep a fictional-data label and an audit link.
 
-| Role | Direction |
+![Side-by-side investigation concept](design/second-look-pair.png)
+
+### 2. Bring the original notes together
+
+Move the same folders into a flat comparison in one short transition. Treat the pair concept as composition guidance. Change “Permanently rejected” to “Permanent rejection proposed” and “Same missing file” to “Same stated reason”. These are reviewer claims. Only the relevant quoted text receives yellow ink. Keep both small case IDs in consistent positions. Connect the two different phrases after they are confirmed. Replace the concept’s primary button with “Test another explanation”.
+
+![Simulation concept showing independent paths](design/second-look-reversal.png)
+
+### 3. Keep the receipt in place
+
+Use a fixed evidence layout. The notes feed Q1 in the upper half. The 027 note and its receipt feed Q2 below. Keep the latter path anchored while the history changes. Highlight the single changed fact. Muting the comparison path and retaining the receipt path should be intelligible without animation. The right panel shows “Comparison withdrawn” and “One question remains”. The receipt action opens the original line. Keep Undo beside the simulated change.
+
+### Additional states
+
+- **Reader.** A single editable practice sentence, a visible inference mode and highlighted source span. A human confirms or marks the reading unclear. Avoid artificial scanning delays.
+- **Rule.** A line of policy beside three condition labels and the emphasized word “may”. Let the viewer click through to the original clause. Keep the rule outside the count of questions.
+- **Draft.** A sheet from 027 with the receipt reference and a specific verification question. Use a private student view with no 014 details. Return to actual evidence first.
+- **Mobile.** Stack the excerpts. A thin line marks their relationship. Expand the active question and put simulation and undo within thumb reach. Retain the list and exact sources at 360 px.
+
+## Consistency
+
+| Material | Use |
 | --- | --- |
-| Surface and text | Warm porcelain #FAF8F3, white paper, midnight ink #11131F. Keep form fields and document content crisp. |
-| Brand and action | Cobalt #1641F5 for folder, selection, primary action and evidence paths. Use a single dominant action for the current issue. |
-| Evidence and status | Marker #FFE773 with dark ink. Emerald #087F5B for confirmed checks. Amber with dark text for review. Pair every color with words and an icon. Check actual contrast. |
-| Type | Instrument Serif for display headings with one italic emphasis. Geist for controls and readable text. IBM Plex Mono for identifiers where needed. Keep roll numbers legible. |
-| Materials | One folder shape, restrained sheet shadows, silver clips used sparingly. Keep texture off text and controls. |
-| Rhythm | Use 4, 8, 12, 16, 24, 32 and 48 px spacing. Start with 16 px body text and comfortable 44 px touch targets. |
-| Motion | Use short transitions for focus and state changes. Respect reduced motion. Reveal results immediately when ready. |
+| Porcelain #FAF8F3 and ink #11131F | Open space, quiet paper grain and legible evidence. |
+| Cobalt #1641F5 | Folder, selected path and one main action. |
+| Marker #FFE773 | Original quoted words only. Keep text dark. |
+| Emerald #087F5B, amber, rust | Context, uncertainty and the proposed action. Always include text and shape. |
+| Instrument Serif, Geist, IBM Plex Mono | Headline, controls and case IDs respectively. Match the italic emphasis to one important phrase. |
+| Motion | Aim for 350–550 ms folder movement, 200–300 ms path changes and a stable final frame. Respect reduced motion and deliberate keyboard navigation. |
 
-## Build order and design review
+### Film review
 
-A owns a single set of tokens, components and responsive rules. Start with the working file picker, review, replace and recheck path. Then add the interactive graph from the same findings. If time is tight, keep a still hero, simple evidence connections and a usable list. Defer 3D scroll choreography and manual graph rearrangement.
+Compose for a 1920 × 1080 recording. Verify at 1280 × 720 and on a phone. Keep the lower caption area clear. Test projected evidence at half size. Capture the same frame before and after each change. Keep the camera still for the reversal. Large status words and persistent scene context take precedence over animation.
 
-Compare a real screenshot with the relevant reference at 1280 px and 360 px. Check long filenames, leading zeros, long student names, empty and ambiguous inputs, focus order, zoom and reduced motion. For a missing text position show the verbatim excerpt beside the page. Never draw a highlight on a guessed region.
+These three generated concepts guide implementation. Render actual text and controls from state. The earlier numbered images in this folder are historical design studies only. Their input forms, controls, applicant copy and statuses are superseded. Reuse the brand materials where useful. Use layered artwork for the hero if full 3D would compete with the evidence interaction.

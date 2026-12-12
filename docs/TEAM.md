@@ -18,22 +18,21 @@ git log -1 --oneline
 4. Check your Git author and email before publishing a commit. Use your own GitHub no-reply address if desired. Keep every public commit and PR free of credentials, local machine paths and personal records.
 5. The owner can protect `main` with one approving review, disable force pushes and require checks after real checks exist. Check any event requirements before selecting merge options. [GitHub branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
 
-## Decide the boundaries at kickoff
+## Work in parallel
 
-| Person | Proposed exclusive write area | First proof | Reviewer |
+| Owner | Exclusive paths and colocated tests | First proof | Reviewer |
 | --- | --- | --- | --- |
-| A · Interface | `src/ui/`, `src/styles/`, `src/assets/` and colocated tests | Selecting the receipt finding opens its source. Replace emits the right intent. | C |
-| B · Reader | `src/reader/`, `fixtures/pdfs/` and colocated tests | The same filename with different PDF contents yields different evidence. | A |
-| C · Rules and integration | `src/core/`, `src/contracts/`, `src/app/`, `src/main.tsx`, `fixtures/shared/`, integration tests, dependency files and root config | One snapshot produces the correct results at the threshold and ₹1 above. | B |
+| A · Experience | `src/ui/`, `src/styles/`, `src/assets/`, presentation captures and slide visuals | 014 and 027 open side by side. Selecting a timeline withdraws one connection and preserves the other. | C |
+| B · AI | `src/reader/`, `fixtures/sources/`, model adapter and any approved server handler under `api/reader/` | Fresh paraphrase with exact quotation, plus an explicit unsupported case. Record the real AI take. | A |
+| C · You | `src/core/`, `src/contracts/`, `src/app/`, `src/main.tsx`, `fixtures/shared/`, integration tests, build and root config | Q1/Q2 recalculate independently. Undo restores actual state. Verify the signed-out walkthrough. | B |
 
-These paths are proposed for the foundation PR. Update them once if the planning session chooses different paths. A owns the top-level visual component. C owns importing and connecting it to the real app. B returns preview information. A displays it. C supplies cancellation and revision control. Each person owns their documentation edits only when assigned.
+### Kickoff
 
-## First working session
-
-- **First 15 minutes together.** Read the [contract](CONTRACT.md). Walk through a receipt, a wrong surname and a late read. Confirm the data shape, owners, test commands to establish and the first integration time.
-- **One foundation PR.** C creates the agreed app shell, runtime version, package manager, lockfile, test runner, shared types, minimal entry points and example data. A reviews the references and writes UI acceptance notes. B prepares fictional PDFs and expected readings. Review quickly, merge, then everyone starts from the same main commit. Keep this PR small.
-- **First parallel round.** A builds the visible receipt and replacement flow against the shared example. B implements the matching PDF reader slice. C implements its checks and wiring. Each owner adds their test first. Use temporary adapters only at the agreed boundary. The assembled sample and uploaded files must use the same reader.
-- **Meet after 60–90 minutes.** Run the ordinary file picker against B’s PDF, see A’s evidence view, then replace it and watch C’s dependent results update. Log the first broken connection as one issue. Fix it before adding more screens. Repeat this meeting at each integration point.
+- First 15 minutes together. Read [the contract](CONTRACT.md) and [film brief](SHOWCASE.md). Freeze the sample, the exact Q1/Q2 transitions and the initial type names. C owns the hardest decision and orchestration work. Each developer owns their own tests.
+- Foundation PR. C supplies a small shell, commands, shared types and example snapshots. A prepares the opening and reversal compositions. B prepares fictional source lines, expected readings and one live inference check. One editor handles dependency files.
+- First parallel round. A renders the pair from C’s snapshot. B returns one quote-backed reading. C evaluates the pair, receipt and timing independently. Merge the smallest useful slices, then wire the same controls into the public replay.
+- Within 90 minutes if possible, attempt the sequence in the film's first 30 seconds on the assembled build. Fix the first broken connection. Each later checkpoint ends with a short screen capture and a record of its commit and mode.
+- Before final capture, A owns edit and captions, B owns the AI proof and test labels, C owns deployment checks, repository entry and reconciliation of PRD claims. Team admin confirms submission. Work back from PRD §13.
 
 ## Repeat for each issue
 
@@ -45,7 +44,7 @@ Example branch for issue 12. Replace the number and name with your own. Start fr
 git status -sb
 git switch main
 git pull --ff-only origin main
-git switch -c a/12-receipt-view
+git switch -c a/12-evidence-path
 ```
 
 Run the [coding prompt](PROMPTS.md#coding-session) with that issue. Inspect the changes. Run the tests and stage only the intended files. Example for A after the UI folder exists.
@@ -55,7 +54,7 @@ git status --short
 git diff
 git add -- src/ui
 git diff --cached
-git commit -m "Show the source and replacement action for a receipt"
+git commit -m "Trace a listed attachment to the receipt"
 git push -u origin HEAD
 ```
 
@@ -78,4 +77,4 @@ After syncing, rerun the affected checks and push the updated branch. Reviewers 
 
 Post a short update in the issue or PR at every handoff. Include the branch and commit, what works, which tests ran, one open risk and who acts next. Keep private prompts and local handoffs on your machine.
 
-At a release checkpoint have a second teammate use a fresh clone, the documented locked install and the real acceptance flow. Verify signed-out access to judging links. Read the participant brief for final submission requirements. Reserve time to publish and confirm the submission.
+At a release checkpoint have a second teammate use a fresh clone, the documented locked install and the signed-out replay in SHOWCASE.md. Verify signed-out access to judging links. Read the participant brief for final submission requirements. Reserve time to publish and confirm the submission.

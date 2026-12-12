@@ -1,20 +1,19 @@
-# PaperShield working agreement
+# PaperShield Second Look
 
-Start at the repository root. Each person uses a separate local clone, a fresh task branch and one active writer per set of files. Read [the team workflow](docs/TEAM.md) and [the shared contract](docs/CONTRACT.md). For a new session, first state your task, branch, allowed paths, affected requirements and how you will prove success. Check local changes before editing.
+Three developers are preparing a visually distinctive, self-guided HackOdisha submission. Open the repository root. Check branch, commit and local edits. State the task, allowed paths, affected IDs and proof before editing.
 
-## Which document decides what
+## Authority and reading order
 
-- [PRD](docs/PaperShield-PRD.md) §§2, 4–8 and 10–11 define scope, policy, state, requirements and acceptance. Use Markdown as canonical. The PDF is the v1 review copy.
-- [Design](docs/DESIGN.md) decides presentation. Open only the relevant reference images. Policy, evidence, accessibility and privacy take precedence over example pixels.
-- [Contract](docs/CONTRACT.md) sets the handoff between A, B and C. Once adopted, shared types and example tests must match it. Flag conflicts before changing a boundary.
-- The approved implementation plan breaks work into issues. The assigned issue defines today's slice. A prompt for planning, design review or code review authorizes only that mode.
+1. [PRD v2](docs/PaperShield-PRD.md) governs the product, Q1–Q3, FR01–FR12, AT01–AT20 and limits. Markdown is canonical. The PDF is the illustrated review edition.
+2. [Contract](docs/CONTRACT.md) governs records, inference, replay, provenance, effects and cleanup. [Design](docs/DESIGN.md) governs visual treatment. Only the three Second Look references define the active experience. Follow the documented wording corrections.
+3. [Showcase](docs/SHOWCASE.md) governs the recording, independent slide story, replication and proof. A viewer should understand the reversal with the sound off. Work backwards from that moment.
+4. [Team](docs/TEAM.md) governs ownership. [Master prompt](docs/MASTER-PLANNING-PROMPT.md) governs the separate planning session. Once approved, use its plan and assigned issue for task scope. Resolve conflicts explicitly.
 
-## Implementation discipline
+## Working rules
 
-1. Before implementation, use $grill-me to stress-test assumptions, failure paths and dependencies. Use $tdd for every feature. Reproduce the behavior with a failing test, implement the smallest passing change, then refactor. Check skill availability on each machine. If a required skill is missing, tell the owner so it can be set up.
-2. Only edit paths assigned to this task. Preserve other work. C coordinates shared contracts, integration, dependencies, lockfiles, build config and CI. Propose boundary changes in the issue with an example, affected owners and compatibility impact. Keep working on independent parts.
-3. A owns visual components and styles. B owns local PDF parsing and preview data. C owns checks, state transitions and assembly. Each owner writes tests next to their work. One rules implementation serves list, graph and mobile.
-4. Derive results from document contents. Use synthetic data. Keep applicant data on the device and out of logs, URLs, screenshots and commits. Reading errors or uncertain evidence must stay visible. Never infer an award or submission outcome.
-5. Reuse the chosen packages and existing components. Keep changes small. Avoid unrelated rewrites, generated filler, invented features and duplicate types. Use Context7 for libraries and APIs, Firecrawl for live research and documentation. Follow the repository's agreed runtime and lockfile.
-6. Run relevant tests after each change and the agreed checks before review. This starter has no app test runner yet. The foundation change must document real commands in the README. If Python is used, use Python 3.12+, uv, pytest and Pydantic v2 for models. Run `uv run pytest --last-failed` after each Python change, then run the whole suite before review.
-7. Report changed files, tests actually run, remaining risks and any shared decision. Leave GitHub publication and merging to the human owner's instructions. Use $handoff near context limits or session end. Keep personal handoffs outside the repo. Share the relevant branch, commit, test status and next action in the issue or pull request.
+- Planning and design sessions produce only the requested project documents and references. Before implementation use $grill-me. For features use $tdd. Start with a failing example at the relevant boundary. Run tests after changes. Document actual test and build commands when the foundation exists. Use Context7 for libraries/APIs, Firecrawl for live sources and $handoff near context limits or session end.
+- A owns presentation and visual components. B owns AI extraction, source evidence and optional inference endpoint. C owns the hardest engineering work, contracts, comparison rules, simulations, shared state, integration and dependencies. Ask for boundary changes with a minimal example. Keep all independent work moving. Each developer owns tests in their area.
+- A single snapshot powers both evidence paths, list, graph, mobile and draft. Human confirmation precedes reliance on model readings. Quotes must resolve to current sources. Distinguish live, saved and manual readings and simulated history. Recompute on actual input. Keep a working signed-out replay with no credentials.
+- Use fictional data only. Keep keys server-side. Restrict student drafts to actual own-case evidence. The output is a verification question. A human retains the decision.
+- Focus the hackathon budget on one polished, functioning interaction, reliable replay and a real inference recording. Leave production administration, broad ingestion and elaborate infrastructure for later. Keep claims aligned with what the submitted commit does.
+- Use small task branches, review the diff, record tests actually run and outstanding risks. Respect the owner's publishing instructions. Keep machine-specific handoffs outside the repository. If Python is used follow Python 3.12+, uv, pytest and Pydantic v2 for models. Run `uv run pytest --last-failed` after Python changes and the full suite before review.
