@@ -70,7 +70,8 @@ function Preview() {
     report("Intent · " + event.type)
     switch (event.type) {
       case "select": return show({ ...frame, selected: event })
-      case "simulate": return show({ ...example("expired"), selected: frame.selected })
+      case "simulate": return show({ ...example(event.change.kind), selected: frame.selected })
+      case "actual":
       case "undo": return show({ ...pair(), selected: frame.selected })
       case "reset": return load("Pair")
       case "replace": return show(pending(frame, event.target.source, undefined, event.text))
@@ -93,7 +94,7 @@ function Preview() {
   }
   return <>
     <div className="dev-strip">
-      <strong>A2 development examples · No AI calls</strong>
+      <strong>Development examples · No AI calls</strong>
       <select aria-label="Prepared state" value="" onChange={e => load(e.target.value)}>
         <option disabled value="">Load example…</option>
         {["Pair", "Proposal", "Saved", "Processing", "Offline", "Static"].map(s => <option key={s}>{s}</option>)}

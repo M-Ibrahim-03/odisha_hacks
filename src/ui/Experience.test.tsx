@@ -394,3 +394,70 @@ test("unresolved readings keep the review visibly pending and return focus on ch
   expect(case027().textContent).not.toContain("Confirm reading")
   expect(case027().textContent).toContain("Correct with source")
 })
+
+test("the evidence map and question list select current sources through the same snapshot", async () => {
+  const base = example("base")
+  await show(base)
+  await click("Evidence map")
+  await click("Case 027")
+  const selected = { type: "select", q: "Q1", node: "Q1:focus", ref: {
+    source: "h27", rev: 1, start: 0, end: 12, quote: "First review", page: null, line: 1,
+  } } as const
+  expect(dispatch).toHaveBeenLastCalledWith(selected)
+  await show({ ...base, selected })
+  expect(host.textContent).toContain("h27 · Rev 1 · Line 1")
+  await click("Attachment listed")
+  expect(dispatch).toHaveBeenLastCalledWith({ type: "select", q: "Q2", node: null, ref: null })
+  await show({ ...base, selected: { type: "select", q: "Q2", node: null, ref: null } })
+  expect(host.textContent).not.toContain("h27 · Rev")
+  await click("r27 · Line 2")
+  expect(dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
+    node: "Q2:receipt", ref: expect.objectContaining({ quote: "Income certificate listed." }),
+  }))
+})
+
+test("simulation choices replace each other, keep the prior reason in the delta and return to actual", async () => {
+  await show(example("base"))
+  await click("Test another explanation")
+  await click("Receipt without the entry")
+  expect(dispatch).toHaveBeenLastCalledWith({ type: "simulate", change: { kind: "omitEntry" } })
+  await show(example("omitEntry"))
+  expect(host.textContent).toContain("No supporting entry")
+  await click("What changed")
+  expect(host.textContent).toContain(example("base").findings.Q2.why)
+  await click("Change again")
+  await click("Display name only")
+  expect(dispatch).toHaveBeenLastCalledWith({ type: "simulate", change: { kind: "nickname", value: "Blue folder" } })
+  await show(example("nickname"))
+  expect(host.textContent).toContain("Questions unchanged")
+  await click("Back to actual case")
+  expect(dispatch).toHaveBeenLastCalledWith({ type: "actual" })
+})
+
+test("inspect the full fictional clause and confirm only its current conflict-free proposal", async () => {
+  const base = example("base")
+  const fact = base.packet.rule
+  if (fact.state !== "confirmed") throw Error("Expected a reviewed rule")
+  const ref = fact.refs[0]
+  const token = { source: ref.source, rev: ref.rev, request: "policy", session: base.session }
+  const reading = { ...token, task: "clause", mode: "saved", model: "example", provider: "ollama",
+    elapsedMs: 5, excerpt: ref.quote, ambiguous: false, candidate: { task: "clause",
+      proposal: fact.value, refs: [ref], conflict: false, qualifiers: [] } } as const
+  const proposal = { ...base, allowed: ["confirm", "challenge", "select"],
+    packet: { ...base.packet, rule: { state: "pending", refs: [ref], why: "Awaiting confirmation" } },
+    findings: { ...base.findings, Q3: { ...base.findings.Q3, status: "await", why: "Awaiting confirmation" } },
+    jobs: { p1: { state: "proposed", reading } } } as const
+  await show(proposal)
+  await click("Inspect policy")
+  expect(host.querySelector("footer mark")?.textContent).toBe(ref.quote)
+  expect(host.querySelector("footer")?.textContent).toContain("may")
+  expect(host.textContent).not.toContain("Correction permitted")
+  await click("Confirm clause")
+  expect(dispatch).toHaveBeenLastCalledWith({ type: "confirm", token })
+  await show({ ...proposal, jobs: { p1: { state: "proposed", reading: { ...reading,
+    candidate: { ...reading.candidate, conflict: true } } } } })
+  expect(host.textContent).not.toContain("Confirm clause")
+  expect(host.textContent).toContain("Policy needs review")
+  await show(base)
+  expect(host.textContent).toContain("Correction permitted")
+})
