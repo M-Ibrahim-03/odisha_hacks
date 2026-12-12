@@ -1,0 +1,11 @@
+.dev-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5em 1em;
+  align-items: center;
+  padding: .45em 3.8%;
+  color: white;
+  background: #252838;
+  font: 14px/1.4 "Segoe UI", sans-serif;
+}
+.dev-strip select { font: inherit; border-radius: 4px; padding: .2em; }

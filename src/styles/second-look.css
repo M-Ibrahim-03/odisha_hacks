@@ -67,7 +67,7 @@ body:has(.second-look) {
     border-color: transparent;
     box-shadow: 0 4px 10px #1641f526;
   }
-  & .primary::after, & .inspect::after { content: " →"; }
+  & .primary::after, & .inspect::after { content: " →" / ""; }
   & .primary:hover { background: #0a2ac2; }
 
   & .review-grid {
@@ -216,8 +216,6 @@ body:has(.second-look) {
   & .findings p { margin: .3em 0; }
   & .findings section + section, & .findings footer { border-top: 1px solid var(--rule); }
   & .findings footer { padding-top: 1em; font-size: .92em; }
-  & .proposal { padding-bottom: 1em; }
-  & .proposal button { margin-top: .5em; }
 
   @media (prefers-reduced-motion: no-preference) {
     & .pair path { transition: stroke-dashoffset 250ms ease-out; }
