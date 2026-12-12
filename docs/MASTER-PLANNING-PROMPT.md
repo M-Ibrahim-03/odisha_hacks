@@ -6,7 +6,7 @@ Plan a highly polished HackOdisha 6.0 Open Innovation submission for three basic
 
 ## 2. Read the current project
 
-Check branch, commit, local changes and available time. Read AGENTS.md, README.md, docs/PaperShield-PRD.md v2, docs/CONTRACT.md, docs/DESIGN.md, docs/SHOWCASE.md, docs/TEAM.md, docs/PROMPTS.md and GitHub templates. Open the three second-look-*.png references visually. The original numbered images are historical studies. Follow the v2 text for proposed versus final outcomes, privacy and exact copy. If a plan exists, reconcile it first. Report real conflicts and scope changes.
+Check branch, commit, local changes and available time. Read AGENTS.md, README.md, docs/PaperShield-PRD.md v3, docs/CONTRACT.md, docs/DESIGN.md, docs/SHOWCASE.md, docs/TEAM.md, docs/PROMPTS.md and GitHub templates. Open the three second-look-*.png references visually. The original numbered images are historical studies. Follow the v3 text for proposed versus final outcomes, privacy and exact copy. If a plan exists, reconcile it first. Report real conflicts and scope changes.
 
 ## 3. Tools and judgment
 
@@ -20,21 +20,25 @@ A reviewer must understand the full twist on mute, then repeat it without an acc
 
 Use the fictional 014/027 packet in CONTRACT.md. Start with two matching recorded reasons, different actions and a receipt entry. Show two questions. Change only 027’s history to final notice expired. Withdraw Q1 while Q2 survives. Undo and remove receipt support. Q1 survives and Q2 falls away. Undo, change a display nickname and show neither question changes. Return to actual evidence and draft a request for 027 alone. Preserve the first and last frames for repro. The historical CAG counts motivate the case and cannot prove individual errors.
 
+### Separate student proof
+
+Keep the first 30 seconds focused on the reviewer. Then show a separate pre-submission practice draft. The PDF filename looks correct but the heading identifies a request acknowledgement. Replace it with the wrong student’s certificate and then a matching one. Preserve D1–D5, actual local PDF extraction, field citations, identity gates, ₹1 boundary, immediate invalidation and clear. Never mix these records with 027. The income threshold is fictional. The voice feature is last and optional. Reserve no launch-critical time for it.
+
 ## 6. Owner A · visual experience
 
-A owns the editorial landing, cobalt folders, actual text, typography, motion, paired records, evidence paths, source inspector, timeline controls, student request, mobile list, keyboard access, the edit and deck. Design a crisp before/after frame and one understated, memorable connection retraction. Plan for a static camera, large legible captions and 16:9 captures. Use layered artwork where it helps. Protect the functioning graph before broad 3D work. Show A how to work from shared snapshots immediately.
+A owns the editorial landing, cobalt folders, actual text, typography, motion, paired records, evidence paths, source inspector, timeline controls, student request, mobile list, keyboard access, the edit and deck. Design a crisp before/after frame and one understated, memorable connection retraction. Plan for a static camera, large legible captions and 16:9 captures. Use layered artwork where it helps. Protect the functioning graph before broad 3D work. Show A how to work from shared snapshots immediately. A also owns Document Check, two-line mismatch capture, and any accessible Listen and Stop controls.
 
 ## 7. Owner B · AI and evidence
 
-B owns fictional sources, note and practice-clause interpretation, live model adapter, quote location and validation, ambiguity, failure states, saved readings, tests and the fresh inference take. Plan one credible live path with a real paraphrase and negation control. Select the lightest workable model option based on available access. Do not assume a paid chat subscription supplies API credits. Keep any hosted secret server-side and disclose outbound fictional text. Define local fallback, timeout, prompt data boundaries and treatment of invalid, repeated or missing spans. Keep optional document intake separate.
+B owns fictional sources, note and practice-clause interpretation, live model adapter, quote location and validation, ambiguity, failure states, saved readings, tests and the fresh inference take. Plan one credible live path with a real paraphrase and negation control. Select the lightest workable model option based on available access. Do not assume a paid chat subscription supplies API credits. Keep any hosted secret server-side and disclose outbound fictional text. Define local fallback, timeout, prompt data boundaries and treatment of invalid, repeated or missing spans. Own local text-based PDF extraction and the original practice samples. Keep any extra Gemini field proposal confined to explicitly approved bundled excerpts. Own any optional Gnani server adapter and live proof.
 
 ## 8. Owner C · me, hardest work
 
-Give me the shared types, state machine, policy interpreter, comparability gates, receipt check, evidence graph semantics, invalidation, simulation, undo, student isolation, root wiring, build and release validation. Keep estimates balanced by assigning component and adapter tests to their owners. Avoid making all work wait on me. Define the smallest foundation PR and useful independent prep for A and B while I establish it.
+Give me the shared types, state machine, policy interpreter, comparability gates, receipt check, evidence graph semantics, invalidation, simulation, undo, student isolation, root wiring, build and release validation. Give C the D1–D5 gates, amount policy, document session and any optional voice cancellation. Keep estimates balanced by assigning component and adapter tests to their owners. Avoid making all work wait on me. Define the smallest foundation PR and useful independent prep for A and B while I establish it.
 
 ## 9. Architecture
 
-Decide runtime, versions, package manager, UI, styles, motion, graph technique, state, optional model endpoint, deploy target and tests. Start from a small browser client, in-memory practice data and a single inference boundary. For each consequential choice explain alternatives, compatibility, owner, failure mode, support evidence and delivery cost. Favor fixed selectable evidence paths for two cases. Justify any larger infrastructure against a filmed interaction. Defer production authentication, institutional ingestion, databases, full OCR and external workflows.
+Decide runtime, versions, package manager, UI, styles, motion, graph technique, state, optional model endpoint, deploy target and tests. Start from a small browser client, in-memory practice data and a single interpretation boundary plus optional server-side speech. For each consequential choice explain alternatives, compatibility, owner, failure mode, support evidence and delivery cost. Favor fixed selectable evidence paths for two cases. Justify any larger infrastructure against a filmed interaction. Defer production authentication, institutional ingestion, databases, full OCR and external workflows.
 
 ## 10. File ownership
 
@@ -42,7 +46,7 @@ Produce an exact tree and exclusive write matrix from TEAM.md including import d
 
 ## 11. Contract first
 
-Specify exact proposed TypeScript types in Markdown examples only. Cover source text, exact spans, submission revision, timeline, case facts, recorded action and status, evidence references, reason candidates, confirmed facts, practice rule, finding, graph node and edge, snapshot, intent, read request, failure, cancellation, manual edit, replay and simulation. Define ownership, IDs, units, normalization, nullability, coordinate space, ordering, effects, inputs and outputs across A→C, C→B, B→C and C→A. Map one complete worked example and the shared records A and B can consume on day one.
+Specify exact proposed TypeScript types in Markdown examples only. Cover source text, exact spans, submission revision, timeline, case facts, recorded action and status, evidence references, reason candidates, confirmed facts, practice rule, finding, graph node and edge, snapshot, intent, read request, failure, cancellation, manual edit, replay, simulation, document slots, challenge, replacement and scoped speech. Define ownership, IDs, units, normalization, nullability, coordinate space, ordering, effects, inputs and outputs across A→C, C→B, B→C and C→A. Map one complete worked example and the shared records A and B can consume on day one.
 
 ## 12. AI and a reproducible sample
 
@@ -70,11 +74,11 @@ Use short branches, one foundation and early reviews. Give commands to begin saf
 
 ## 18. Testing and release
 
-Assign all FR01–FR12 and AT01–AT20 to tasks and owners. Include contract, inference, rule, UI, integration, privacy, browser and replay checks. Specify actual commands to establish in the foundation, release targets, human checks and evidence of passing. Test signed-out access from another device, fresh clone, live source edits, model failure, replay, reset, phone and muted viewing. Distinguish tests planned from tests performed. Avoid invented metrics.
+Assign FR01–FR16 and AT01–AT28 plus optional FR17 and AT29–AT30 to tasks and owners. Include contract, inference, rule, UI, integration, privacy, browser and replay checks. Specify actual commands to establish in the foundation, release targets, human checks and evidence of passing. Test signed-out access from another device, fresh clone, live source edits, model failure, replay, reset, phone and muted viewing. Distinguish tests planned from tests performed. Avoid invented metrics.
 
 ## 19. Stress test and cuts
 
-Rank the ten highest risks by likelihood and impact with owner, warning, prevention and recovery. Include poor AI interpretation, data leakage, factual overclaims, a brittle demo, presentation time, unreadable text, shared edits, missing keys, model limits and C becoming a bottleneck. Provide scope cuts if 2, 4 or 8 hours behind or a teammate unavailable. Protect the filmed reversal, opposite test, source inspection, real inference proof and replay. Label any reduced capability. Respect PRD priority tiers.
+Rank the ten highest risks by likelihood and impact with owner, warning, prevention and recovery. Include poor AI interpretation, data leakage, factual overclaims, a brittle demo, presentation time, unreadable text, shared edits, missing keys, model limits and C becoming a bottleneck. Provide scope cuts if 2, 4 or 8 hours behind or a teammate unavailable. Protect the filmed reversal, opposite test, source inspection, real inference proof and replay. Label any reduced capability. Respect PRD priority tiers. Protect the Document Check mismatch and replacement. Cut Gnani first. Disclose any reduced input capability.
 
 ## 20. Deliverables
 

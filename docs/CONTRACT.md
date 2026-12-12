@@ -1,6 +1,6 @@
 # PaperShield Second Look · shared contract
 
-Use this agreement to plan the first integration. The [PRD](PaperShield-PRD.md) defines behavior. C freezes the exact types and one example at kickoff. All owners consume the same example and expected results.
+Use this agreement for both workflows. The [PRD](PaperShield-PRD.md) defines behavior. C freezes the exact types and one example at kickoff. All owners consume the same example and expected results.
 
 ## The practice packet
 
@@ -51,7 +51,7 @@ For Q2, require the same case ID, same submission revision, matching document ca
 
 Recognize missing, unreadable, expired, present, other and uncertain. Preserve negation. Unresolved multi-ground notes require review. A short notice yields one proposed conjunction of reason, review stage, window, action and modality. Mixed or unhandled exceptions require review. Expose the exact source, accepted category and any human edit. Wording alone cannot establish context or outcomes.
 
-Store source text and exact span using zero-based UTF-16 offsets, end exclusive, relative to the current unmodified text. Validate the substring, source ID and revision. If a phrase occurs repeatedly require an unambiguous locator. Display the corresponding human-readable line number. For optional PDF input use page and excerpt. Missing evidence suspends that claim.
+Store source text and exact span using zero-based UTF-16 offsets, end exclusive, relative to the current unmodified text. Validate the substring, source ID and revision. If a phrase occurs repeatedly require an unambiguous locator. Display the corresponding human-readable line number. For Document Check use page and excerpt from the local text layer. Missing evidence suspends that claim.
 
 ### State transitions
 
@@ -60,3 +60,60 @@ Store source text and exact span using zero-based UTF-16 offsets, end exclusive,
 - **Simulation.** Apply a single alternative on an immutable baseline, label the delta and recompute. Selecting another replaces the previous alternative. Undo restores the baseline. A real source edit first exits simulation. Disable drafting in simulation. Exclude 014 from the student's view.
 - **Graph.** Each finding points to its own evidence. Keep the receipt path visually anchored when the pair loses relevance. Preserve the withdrawn comparison in a muted explanation until undo. Expose the same reasons on mobile.
 - **Testing.** C owns expected transitions. B supplies source text and obtains actual model readings. A uses the same examples for screenshot review. Keep PRD §12 holdouts separate. On release record commit, source mode, human corrections and observed failures.
+
+## Document Check
+
+The student works in a clean **practice draft** session. The two experiences share the evidence conventions, design and cancellation logic. They never share applicant data. Case 027’s submission receipt records a listed attachment. Ananya’s certificate request acknowledgement records an application for a certificate. Neither proves issuance, validity or access. Never use one as the other.
+
+### DC-1 practice packet
+
+The mark sheet, acknowledgement and certificates below are fictional, English, single-page text PDFs. The draft and DC-1 are local text records. The symbol ↵ stands for a line break. Line numbers start at 1. B owns the exact files and local page transcripts. C owns the expected rows. A uses C’s projected states. Keep the sample and picked files on the same reader path.
+
+| Source | Lines in order |
+| --- | --- |
+| draft | Student name: Ananya Das ↵ Father’s name: Ramesh Das ↵ Roll number: 001274 |
+| marks | Class XII Mark Sheet ↵ Student name: Ananya Das ↵ Father’s name: Ramesh Das ↵ Roll number: 001274 |
+| pending | Application Acknowledgement ↵ Service requested: Income Certificate ↵ Status: Pending |
+| other | Income Certificate ↵ This is to certify ↵ Student name: Ananya Patra ↵ Gross annual family income: ₹3,20,000 |
+| match | Income Certificate ↵ This is to certify ↵ Student name: Ananya Das ↵ Gross annual family income: ₹4,50,000 |
+| above | Same as match except L4 reads “Gross annual family income: ₹4,50,001” |
+| DC-1 | Practice limit: gross annual family income up to ₹4,50,000 inclusive. |
+
+**DC-1 is fictional.** Never mix it with SL-1, present it as a current scheme rule, infer eligibility or label a name discrepancy fraud. The draft has three editable text fields. The amount comes from the income certificate. The limit comes from DC-1.
+
+### Field checks
+
+| Input, starting with marks and the matching draft | D1 mark sheet | D2 draft | D3 certificate | D4 link | D5 annual amount | First action |
+| --- | --- | --- | --- | --- | --- | --- |
+| No files | needs file | waiting | needs file | waiting | waiting | Add mark sheet |
+| pending named income-certificate.pdf | match | match | needs file | waiting | waiting | Replace income file |
+| other | match | match | match | review | waiting | Inspect both names at marks L2 and other L3 |
+| match | match | match | match | match | at limit | Show remaining checks |
+| above | match | match | match | match | above by ₹1 | Compare L4 to DC-1 L1 |
+| match with roll 1274 | match | review | match | match | waiting | Restore 001274 or verify the source |
+| pending and wrong roll | match | review | needs file | waiting | waiting | Replace income file, keep roll issue visible |
+| match without named student | match | match | match | review | waiting | Verify whose certificate this is |
+| match with disputed amount | match | match | match | match | review | Inspect L4, no comparison |
+| Remove marks after match | needs file | waiting | match | waiting | waiting | Add mark sheet |
+
+1. **Read locally.** Accept one English text page per slot, at most 5,242,880 bytes inclusive. Validate actual PDF and page count. Reject renamed images, damage, encryption, multiple pages and scans with a specific recovery. No OCR. Use the original extracted text for ranges. Store the page number, exact label and line. Inspect raw lines if the text layer is out of order. Missing, repeated or conflicting labels require review.
+2. **Recognize content.** “Class XII Mark Sheet” or “Class 12 Mark Sheet” plus a roll label supports D1. A certificate heading plus an issuance statement supports D3. An acknowledgement and pending/request cues indicate a request. A service name or filename alone proves nothing. Mixed issuance and receipt cues require review. Accept “Roll number” and “Roll No.”. Normalize case, spaces and apostrophe style for labels only.
+3. **Compare.** Trim outer whitespace and normalize values to Unicode NFC for comparison only. Keep internal spaces, punctuation, case, word order and leading zeroes. D2 groups all differences across three fields. D4 uses explicitly labeled student names on both documents. Missing values never match, even if both are blank. Show the draft field and original line or both pages. Never alter original evidence.
+4. **Gate D5.** Require D2, D3 and D4 to match. Use one annual gross family amount in INR, labeled “Gross annual family income” or “Annual gross family income”. Require ₹ or INR, whole nonnegative rupees and valid ungrouped, Indian or international grouping. Validate grouping before removing commas. Use integer arithmetic, reject unsafe integers. Duplicate totals, negative or fractional amounts, monthly periods, malformed numbers and ambiguous labels require review. Compare to 450000 inclusively. Show difference only when supported.
+5. **Recompute.** Require current session, slot, revision and job ID. Cancel picker leaves state untouched. On replacement or removal revoke previews and old refs, cancel reading and withdraw dependent matches immediately. Recompute the five checks from current values. Draft edits never trigger PDF parsing. A challenge survives unrelated edits. Restore only after a supported replacement or verified correction with current evidence. A failed job offers retry by eight seconds. Prioritize missing or wrong files in slot order, then unresolved readings, draft discrepancies, student link and amount. Show independent issues once each.
+6. **Clear.** Empty the draft and slots, abort work and audio, destroy parser tasks, release object URLs, clear selections and ignore old completions. Switching to review starts a new session. The reviewer’s Reset replay restores 014/027. The student’s Clear session stays empty until an explicit sample choice.
+
+**AI boundary.** Local page text plus label checks suffice for all file checks. On bundled samples only, B may request an additional Gemini field proposal on a previewed, explicitly approved fictional excerpt. Bind every proposal to the current source revision and require the student to confirm. A disagreement blocks its dependent checks. Never transmit picked file bytes, names, extracted values, typed draft fields or paths. No hidden model call on file selection. Where a model never ran, say “Local text check”.
+
+## Optional speech
+
+Only after the core and Document Check pass. C maps the active finding and audience to one versioned, reviewed message ID. A shows the exact message and language before “Listen to this check”. B sends the matching fixed text to Gnani through a private server. The request contains a message ID and allowed language only. Reject arbitrary text. No names, IDs of applicants, amounts, peer facts, file contents, raw notes or editable drafts. No microphone or autoplay.
+
+| Message | Exact English copy |
+| --- | --- |
+| replace | This page acknowledges a request. Please select the issued income certificate. |
+| names | The student names on these two documents differ. Please check that you selected the right certificate. |
+| log | The receipt lists an attachment. Please check whether it was available during review. |
+| preview | In this simulation, the histories differ. The receipt still needs checking. |
+
+Use a message only if the complete wording is current. The preview message requires simulated expiry with Q1 excluded by history and Q2 still active. Only the log message may appear in the private 027 view, and only with actual Q2 support. Disable unsupported contexts. Stop and invalidate playback on any relevant state, selection, language or audience change. Never replay a stale answer. When the service is unavailable, retain the text. English first, Hindi only after review. Do not claim Odia support.

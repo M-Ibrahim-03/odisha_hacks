@@ -1,6 +1,6 @@
 # Three people, one working build
 
-Use this as a proposed team agreement. Decide who takes A, B and C once. Anyone may review. Assign one owner to each issue and one human reviewer from a different area. Keep one active coding task per person until the first demo works.
+Developer C owns engineering and integration. Assign A and B once. Follow the [current schedule](IMPLEMENTATION-PLAN.md#2-clock) and [task inventory](IMPLEMENTATION-PLAN.md#10-tasks). Anyone may review. Assign one owner to each issue and one human reviewer from a different area. Keep one active coding task per person until the first demo works.
 
 ## Join once
 
@@ -22,9 +22,9 @@ git log -1 --oneline
 
 | Owner | Exclusive paths and colocated tests | First proof | Reviewer |
 | --- | --- | --- | --- |
-| A · Experience | `src/ui/`, `src/styles/`, `src/assets/`, presentation captures and slide visuals | 014 and 027 open side by side. Selecting a timeline withdraws one connection and preserves the other. | C |
-| B · AI | `src/reader/`, `fixtures/sources/`, model adapter and any approved server handler under `api/reader/` | Fresh paraphrase with exact quotation, plus an explicit unsupported case. Record the real AI take. | A |
-| C · You | `src/core/`, `src/contracts/`, `src/app/`, `src/main.tsx`, `fixtures/shared/`, integration tests, build and root config | Q1/Q2 recalculate independently. Undo restores actual state. Verify the signed-out walkthrough. | B |
+| A · Experience | `src/ui/`, `src/styles/`, `src/assets/`, document and optional playback controls, presentation captures and slide visuals | 014 and 027 open side by side. Selecting a timeline withdraws one connection and preserves the other. | C |
+| B · AI | `src/reader/`, `fixtures/sources/`, `docs/evidence/`, local PDF reader, model adapter and private handlers under `api/reader/` and optional `api/voice/` | Fresh paraphrase with exact quotation, plus an explicit unsupported case. Record the real AI take. | A |
+| C · You | `src/core/`, `src/contracts/`, `src/app/`, `src/main.tsx`, `fixtures/shared/`, integration tests, D1–D5 rules, build, root config, README and release log | Q1/Q2 recalculate independently. Undo restores actual state. Verify the signed-out walkthrough. | B |
 
 ### Kickoff
 
@@ -34,17 +34,28 @@ git log -1 --oneline
 - Within 90 minutes if possible, attempt the sequence in the film's first 30 seconds on the assembled build. Fix the first broken connection. Each later checkpoint ends with a short screen capture and a record of its commit and mode.
 - Before final capture, A owns edit and captions, B owns the AI proof and test labels, C owns deployment checks, repository entry and reconciliation of PRD claims. Team admin confirms submission. Work back from PRD §13.
 
+## Parallel handoffs after the first demo
+
+| Phase | A · [brief](implementation/DEVELOPER-A.md) | B · [brief](implementation/DEVELOPER-B.md) | C · [brief](implementation/DEVELOPER-C.md) |
+| --- | --- | --- | --- |
+| R0–R4 | Evidence controls, student request, phone | Quote-backed inference, saved readings, prepare fictional PDF samples | Freeze both public shapes in C0, then Q1–Q3, stale job guards and replay. Lock the PDF dependency before the document round. |
+| Document round | AD displays D1–D5, both source lines and a working replacement | BD parses local files, handles unsupported pages and tests actual contents | CD1 owns comparisons, revisions, correction and the combined proof. Keep it independent of 014/027. |
+| Last optional work | AV offers accessible Listen and Stop | BV synthesizes only approved messages on the server | CV gates playback by current audience and revision. Skip the whole group without the time and safety checks in the plan. |
+| Final proof | Capture file correction and private request, direct edit and deck | Capture live interpretation, report blind results and any tested voice | Capture reversals and signed-out replay, verify the release commit and hand links to the admin |
+
+Avoid edits to another owner’s paths. C alone installs dependencies and owns the lock. Give C a failing example and continue from shared literals if an import is missing. Separate clones, separate accounts, no shared secrets. Keep the application draft in Document Check and the editable 027 verification request in separate sessions.
+
 ## Repeat for each issue
 
 Create a [task](https://github.com/M-Ibrahim-03/odisha_hacks/issues/new/choose). Name the outcome, owner, reviewer, allowed paths, test and prerequisites. Claim it before starting. Use the issue and PR as your shared status. A chat message can point to the issue when a teammate is blocked.
 
-Example branch for issue 12. Replace the number and name with your own. Start from a clean working tree. Save unfinished work on its task branch first.
+Example branch for task A1. Use the lowercase ID of your assigned task. Start from a clean working tree. Save unfinished work on its task branch first.
 
 ```sh
 git status -sb
 git switch main
 git pull --ff-only origin main
-git switch -c a/12-evidence-path
+git switch -c codex/a1
 ```
 
 Run the [coding prompt](PROMPTS.md#coding-session) with that issue. Inspect the changes. Run the tests and stage only the intended files. Example for A after the UI folder exists.
@@ -52,7 +63,7 @@ Run the [coding prompt](PROMPTS.md#coding-session) with that issue. Inspect the 
 ```sh
 git status --short
 git diff
-git add -- src/ui
+git add -- src/ui/Pair.tsx src/ui/Pair.test.tsx
 git diff --cached
 git commit -m "Trace a listed attachment to the receipt"
 git push -u origin HEAD

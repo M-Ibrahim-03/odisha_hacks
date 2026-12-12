@@ -22,6 +22,21 @@ Move the same folders into a flat comparison in one short transition. Treat the 
 
 Use a fixed evidence layout. The notes feed Q1 in the upper half. The 027 note and its receipt feed Q2 below. Keep the latter path anchored while the history changes. Highlight the single changed fact. Muting the comparison path and retaining the receipt path should be intelligible without animation. The right panel shows “Comparison withdrawn” and “One question remains”. The receipt action opens the original line. Keep Undo beside the simulated change.
 
+### Document Check
+
+Keep “Investigate case 027” as the hero action. Place “Check practice files” below it as a quiet secondary link. Open a clean practice draft with “Before submission” and “Fictional files only”. Keep the three original references as art direction. Reuse the same porcelain paper, blue tabs and quoted highlights.
+
+1. **Check files.** The left sheet contains student name, father’s name and roll number. Two labeled file slots show the mark sheet and income proof. Let the student open a sample or choose a fictional PDF. Read from the document. Keep the filename visually secondary.
+2. **Replace income file.** Pair the original “Application Acknowledgement” heading with a short instruction, “Choose the issued certificate.” Show the exact page and line. Keep passing checks compact. A waiting row links to its missing prerequisite.
+3. **Check both names.** Align Ananya Das and Ananya Patra in the same horizontal band. Only the words from the originals get yellow marker. Show “The student names differ” and “Amount check waiting”. On a phone, stack both complete lines above the action. No error stamp on a person.
+4. **Replace and recheck.** Keep the mark sheet anchored as the certificate changes. Reveal “Names match” and “At the practice limit” with the cited amount and DC-1. The alternate ₹1 excess says “Check the amount”. Keep “Still to check” and “Clear session” reachable. No green eligibility badge.
+
+Show “Local text check” on actual local parsing. For supported AI samples use the actual reading mode and confirmation state. Place focus on the resulting action after replacement, return it to the trigger on picker cancellation, and announce updates without moving focus during typing. Use the same 360 px, keyboard, reduced-motion and half-size capture checks as the pair.
+
+### Optional Gnani playback
+
+An inline “Listen to this check” beside an existing explanation changes to “Stop” while playing. Show the exact text, voice service and language before the request. Preserve focus, support keyboard stop and keep the text visible on failure. Hide speech when disabled. All meaning must survive a muted screen recording.
+
 ### Additional states
 
 - **Reader.** A single editable practice sentence, a visible inference mode and highlighted source span. A human confirms or marks the reading unclear. Avoid artificial scanning delays.
