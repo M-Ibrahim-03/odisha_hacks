@@ -1,0 +1,17 @@
+# Local dependencies and build products
+node_modules/
+dist/
+coverage/
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Local configuration and private inputs
+.env
+.env.*
+!.env.example
+*.local
+private-inputs/
+*.log
+.DS_Store
+Thumbs.db
