@@ -1,7 +1,9 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { CaseFacts, ExperienceProps, Ref, Review } from "../contracts"
-import { modes, Reader } from "./Reader"
+import { Reader } from "./Reader"
+import { Landing, Masthead } from "./Landing"
 import { Policy } from "./Policy"
+import { Student } from "./Student"
 import { Evidence, Question, type ReviewProps } from "./Evidence"
 
 const comparison = {
@@ -124,19 +126,27 @@ function Findings({ snapshot, dispatch }: ReviewProps) {
 
 export function Experience({ snapshot, dispatch }: ExperienceProps) {
   const [map, setMap] = useState(false)
+  const previous = useRef(snapshot.view)
+  const title = useRef<HTMLHeadingElement>(null)
+  const draft = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (previous.current === "student" && draft.current) draft.current.focus()
+    else if (previous.current !== snapshot.view) title.current?.focus()
+    previous.current = snapshot.view
+  }, [snapshot.view])
+  if (snapshot.view === "landing") return <Landing snapshot={snapshot} dispatch={dispatch} />
+  if (snapshot.view === "student") return <Student key={snapshot.session + ":" + snapshot.draft.id}
+    snapshot={snapshot} dispatch={dispatch} />
   if (snapshot.view !== "review") return null
   const { packet, findings, simulation } = snapshot
   const { peer, focus } = packet
   const link = snapshot.graph.edges.find(edge => edge.q === "Q1")
   const hasGraph = snapshot.allowed.includes("select") && snapshot.graph.edges.length > 0
   return <main className="second-look">
-    <header>
-      <div className="brand">PaperShield <span>Second Look</span></div>
-      <div>{modes[snapshot.mode]} · Fictional cases</div>
-    </header>
+    <Masthead mode={snapshot.mode} />
     <div className="intro">
       <div>
-        <h1>{findings.Q1.status === "different"
+        <h1 ref={title} tabIndex={-1}>{findings.Q1.status === "different"
           ? <>Same stated reason. <em>Different outcomes.</em></>
           : simulation?.change.kind === "expired" && findings.Q1.status === "excluded"
             ? <>The cases just <em>diverged.</em></>
@@ -168,8 +178,12 @@ export function Experience({ snapshot, dispatch }: ExperienceProps) {
         <Receipt snapshot={snapshot} dispatch={dispatch} />
         </>}
         {simulation && <Delta key={simulation.change.kind} snapshot={snapshot} dispatch={dispatch} />}
-        {snapshot.allowed.includes("reset") &&
-          <button className="reset" onClick={() => dispatch({ type: "reset" })}>Reset replay</button>}
+        <div className="review-foot">
+          {snapshot.allowed.includes("reset") &&
+            <button className="reset" onClick={() => dispatch({ type: "reset" })}>Reset replay</button>}
+          {snapshot.scope === "actual" && !simulation && snapshot.allowed.includes("draft") &&
+            <button ref={draft} onClick={() => dispatch({ type: "draft" })}>Draft verification request</button>}
+        </div>
       </div>
       <Findings snapshot={snapshot} dispatch={dispatch} />
     </div>

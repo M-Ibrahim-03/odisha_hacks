@@ -3,14 +3,14 @@
 import { useState } from "react"
 import { createRoot } from "react-dom/client"
 import { example } from "../../fixtures/shared"
-import type { Intent, Job, Reading, Review } from "../contracts"
+import type { Intent, Job, Reading, Review, StudentView } from "../contracts"
 import { Experience } from "./index"
 import "../styles/preview.css"
 
 function pair(): Review {
   const frame = example("base")
   return { ...frame, provider: "gemini",
-    allowed: [...frame.allowed, "replace", "request", "challenge", "correct", "reset"] }
+    allowed: [...frame.allowed, "replace", "request", "challenge", "correct", "reset", "draft"] }
 }
 
 function pending(frame: Review, id: string, job?: Job, text?: string): Review {
@@ -48,6 +48,7 @@ function sample(name: string): Review {
     candidate: { task: "note", doc: "income", reason: "missing", refs: [ref],
       qualifiers: [], negatedMissing: false, multiple: false } }
   switch (name) {
+    case "Landing": return { ...base, view: "landing", allowed: ["open"] }
     case "Proposal":
     case "Saved": return pending(base, note.source, { state: "proposed", reading })
     case "Processing": return pending(base, note.source, { state: "running", token })
@@ -57,11 +58,15 @@ function sample(name: string): Review {
   }
 }
 
+const request = "My submission receipt lists an income certificate. Please check whether that attachment was available when my application was reviewed."
+
 function Preview() {
   const [frame, show] = useState(pair)
+  const [sheet, showSheet] = useState<StudentView | null>(null)
   const [action, report] = useState("Choose a state")
   const [version, reset] = useState(0)
   function load(name: string) {
+    showSheet(null)
     show(sample(name))
     reset(v => v + 1)
     report(name)
@@ -69,6 +74,24 @@ function Preview() {
   function dispatch(event: Intent) {
     report("Intent · " + event.type)
     switch (event.type) {
+      case "draft": {
+        const { receipt, focus, sources } = frame.packet
+        if (receipt.state !== "confirmed") return
+        return showSheet({
+          view: "student", session: frame.session, baseId: frame.baseId, build: frame.build,
+          mode: "manual", scope: "actual", speech: null, message: null,
+          sources: sources.filter(s => s.kind === "receipt" && s.submission?.caseId === focus.id),
+          allowed: ["copy", "editDraft", "closeDraft"],
+          draft: { id: "demo", caseId: focus.id, baseId: frame.baseId, text: request,
+            refs: [receipt.value.inventory], canCopy: true },
+        })
+      }
+      case "closeDraft": return showSheet(null)
+      case "editDraft": return sheet && showSheet({ ...sheet, message: null, draft: {
+        ...sheet.draft, text: event.text, canCopy: event.text === request,
+      } })
+      case "copy": return sheet && showSheet({ ...sheet, message: "Example only · Copy requested. Clipboard unchanged." })
+      case "open": return show(pair())
       case "select": return show({ ...frame, selected: event })
       case "simulate": return show({ ...example(event.change.kind), selected: frame.selected })
       case "actual":
@@ -97,11 +120,11 @@ function Preview() {
       <strong>Development examples · No AI calls</strong>
       <select aria-label="Prepared state" value="" onChange={e => load(e.target.value)}>
         <option disabled value="">Load example…</option>
-        {["Pair", "Proposal", "Saved", "Processing", "Offline", "Static"].map(s => <option key={s}>{s}</option>)}
+        {["Landing", "Pair", "Proposal", "Saved", "Processing", "Offline", "Static"].map(s => <option key={s}>{s}</option>)}
       </select>
       <output>{action}</output>
     </div>
-    <Experience key={version} snapshot={frame} dispatch={dispatch} />
+    <Experience key={version} snapshot={sheet ?? frame} dispatch={dispatch} />
   </>
 }
 

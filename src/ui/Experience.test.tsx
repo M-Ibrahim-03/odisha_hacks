@@ -461,3 +461,53 @@ test("inspect the full fictional clause and confirm only its current conflict-fr
   await show(base)
   expect(host.textContent).toContain("Correction permitted")
 })
+
+test("landing keeps both outcomes visible and hands focus to the opened review", async () => {
+  const base = example("base")
+  await show({ ...base, view: "landing", allowed: ["open"] })
+  for (const words of ["Two students.", "Same stated reason.", "Two outcomes.", "Fictional cases",
+    "014", "027", "Returned for correction", "Permanent rejection proposed"]) {
+    expect(host.textContent).toContain(words)
+  }
+  expect(host.querySelector("a")?.textContent).toContain("Read the audit")
+  await click("Investigate case 027")
+  expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "open" })
+  await show(base)
+  expect(document.activeElement).toBe(host.querySelector("h1"))
+})
+
+test("drafting requires actual evidence, limits content to 027 and restores focus after returning", async () => {
+  const base = example("base")
+  const active = { ...base, allowed: [...base.allowed, "draft"] } as const
+  await show({ ...example("expired"), allowed: ["draft", "actual"] })
+  expect(host.textContent).not.toContain("Draft verification request")
+  await show(active)
+  await click("Draft verification request")
+  expect(dispatch).toHaveBeenLastCalledWith({ type: "draft" })
+  const receipt = base.packet.receipt
+  if (receipt.state !== "confirmed") throw Error("Receipt required")
+  const student = { ...base, view: "student", scope: "actual", message: null,
+    allowed: ["copy", "editDraft", "closeDraft"],
+    sources: base.packet.sources.filter(s => s.submission?.caseId === "027"),
+    draft: { id: "d1", caseId: "027", baseId: base.baseId, canCopy: true,
+      text: "Please check whether my attachment was available.", refs: [receipt.value.inventory] } } as const
+  await show(student)
+  expect(host.innerHTML).not.toContain("014")
+  expect(host.textContent).toContain("Income certificate listed.")
+  expect(document.activeElement).toBe(host.querySelector("h1"))
+  await click("Copy request")
+  expect(dispatch).toHaveBeenLastCalledWith({ type: "copy", draftId: "d1" })
+  await act(() => input(host.querySelector("textarea")!, "Unverified"))
+  expect(dispatch).toHaveBeenLastCalledWith({ type: "editDraft", draftId: "d1", text: "Unverified" })
+  await show({ ...student, draft: { ...student.draft, canCopy: false, text: "Unverified" } })
+  expect(host.textContent).toContain("Use only your current receipt")
+  dispatch.mockClear()
+  await click("Copy request")
+  expect(dispatch).not.toHaveBeenCalled()
+  await click("Restore request")
+  expect(dispatch).toHaveBeenLastCalledWith({ type: "editDraft", draftId: "d1", text: student.draft.text })
+  await click("Return to review")
+  expect(dispatch).toHaveBeenLastCalledWith({ type: "closeDraft" })
+  await show(active)
+  expect(document.activeElement?.textContent).toBe("Draft verification request")
+})
