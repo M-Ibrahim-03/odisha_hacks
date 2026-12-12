@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest"
-import type { RequestRead, Token, WireIn, WireOut } from "../contracts"
-import { read } from "./index"
+import type { Replay, RequestRead, Token, WireIn, WireOut } from "../contracts"
+import { packet } from "../../fixtures/sources"
+import { createReader, read } from "./index"
 
 const token: Token = { session: "s2", source: "n27", rev: 2, request: "j9" }
 const input: RequestRead = {
@@ -66,6 +67,16 @@ test("rejects a missing proposal supported only by a word in a negated note", as
     new AbortController().signal)).resolves.toMatchObject({ ...token, ok: false, error: "malformed" })
 })
 
+test("rejects a missing proposal even when it quotes the full negation", async () => {
+  const excerpt = "The certificate is not missing. It is expired."
+  vi.stubGlobal("fetch", async () => Response.json({
+    ...response, claims: [{ quote: excerpt, start: 0 }],
+  }))
+  await expect(read({ ...input, excerpt }, new AbortController().signal)).resolves.toMatchObject({
+    ...token, ok: false, error: "malformed",
+  })
+})
+
 test("rejects a response for the wrong task or destination", async () => {
   const signal = new AbortController().signal
   vi.stubGlobal("fetch", async () => Response.json({ ...response, provider: "gemini" }))
@@ -104,6 +115,21 @@ test("binds the clause proposal to the request policy and the full clause citati
   })
 })
 
+test("suspends a fully quoted clause when the provider ignores its exception", async () => {
+  const excerpt = "At first review, when the window is open, applicants missing income proof may correct the omission unless a rejection notice was issued."
+  vi.stubGlobal("fetch", async () => Response.json({
+    ...response,
+    claims: [{ quote: excerpt, start: 0 }],
+    parsed: { task: "clause", conflict: false, rule: {
+      reason: "missing", doc: "income", stage: "first", window: "open", action: "correct", modality: "may",
+    } },
+  }))
+  await expect(read({ ...input, task: "clause", source: "p1", excerpt }, new AbortController().signal))
+    .resolves.toMatchObject({ ok: true, reading: {
+      ambiguous: true, candidate: { task: "clause", proposal: null, conflict: true, refs: [{ quote: excerpt }] },
+    } })
+})
+
 test("keeps cancellation and a missing server distinct", async () => {
   const controller = new AbortController()
   vi.stubGlobal("fetch", async () => {
@@ -117,4 +143,34 @@ test("keeps cancellation and a missing server distinct", async () => {
   await expect(read(input, new AbortController().signal)).resolves.toMatchObject({
     ...token, ok: false, error: "offline",
   })
+})
+
+test("preserves a typed HTTP evidence failure and leaves the request eligible for manual recovery", async () => {
+  vi.stubGlobal("fetch", async () => Response.json({ error: "ambiguousSpan" }, { status: 422 }))
+  await expect(read(input, new AbortController().signal)).resolves.toMatchObject({
+    ...token, ok: false, error: "ambiguousSpan",
+  })
+})
+
+test("revalidates a controlled saved capture against the bundled source and uses a fresh request", async () => {
+  const fetch = vi.fn()
+  vi.stubGlobal("fetch", fetch)
+  const replay: Replay = { ...packet, saved: [{
+    source: "n27", rev: 1, task: "note", excerpt: input.excerpt,
+    response, capturedAt: 1000, elapsedMs: 176,
+    promptVersion: "sl-note-1", schemaVersion: "sl-reader-1", review: "confirmed", correction: null,
+  }] }
+  const run = createReader(replay)
+  const saved = { ...input, mode: "saved", provider: null, rev: 1, request: "replay-2" } as const
+  const signal = new AbortController().signal
+  await expect(run(saved, signal)).resolves.toMatchObject({ ok: true, reading: {
+    source: "n27", rev: 1, request: "replay-2", mode: "saved", elapsedMs: 176, provider: "ollama",
+    candidate: { reason: "missing", refs: [{ source: "n27", rev: 1, quote: input.excerpt }] },
+  } })
+  await expect(run({ ...saved, rev: 2 }, signal)).resolves.toMatchObject({ ok: false, error: "version" })
+  await expect(run({ ...saved, excerpt: input.excerpt + " " }, signal))
+    .resolves.toMatchObject({ ok: false, error: "version" })
+  await expect(createReader({ ...replay, packetVersion: "earlier-packet" })(saved, signal))
+    .resolves.toMatchObject({ ok: false, error: "version" })
+  expect(fetch).not.toHaveBeenCalled()
 })

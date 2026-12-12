@@ -23,17 +23,17 @@ function confirmed<T>(value: T, raw: string, refs: NonEmpty<Ref>, origin: Origin
   return { state: "confirmed", value, raw, refs, origin }
 }
 
-function caseSources(id: "014" | "027", noteText: string) {
+function caseSources(id: "014" | "027", noteText: string, policyId = "SL-1", rev = 1) {
   const historical = id === "014"
   const suffix = id.slice(1)
   const submission: Submission = { caseId: id, version: `${id}-v1` }
-  const metadata = { submission, policyId: "SL-1", rev: 1, scope: "actual" } as const
+  const metadata = { submission, policyId, rev, scope: "actual" } as const
   const note: Source = { ...metadata, source: `n${suffix}`, kind: "note", text: noteText }
   const outcome = historical ? "Returned for correction" : "Permanent rejection proposed"
   const status = historical ? "historical" : "proposed"
   const decision: Source = {
     ...metadata, source: `d${suffix}`, kind: "record",
-    text: `${submission.version} / Practice grant / 2026 / Desk A / SL-1\n${outcome} / ${status} / ${decisionAt}`,
+    text: `${submission.version} / Practice grant / 2026 / Desk A / ${policyId}\n${outcome} / ${status} / ${decisionAt}`,
   }
   const history: Source = {
     ...metadata, source: `h${suffix}`, kind: "history",
@@ -46,7 +46,7 @@ function caseSources(id: "014" | "027", noteText: string) {
     scheme: confirmed("Practice grant", "Practice grant", [header]),
     cycle: confirmed("2026", "2026", [header]),
     office: confirmed("Desk A", "Desk A", [header]),
-    policy: confirmed("SL-1", "SL-1", [header]),
+    policy: confirmed(policyId, policyId, [header]),
     grounds: confirmed([{ reason: "missing", doc: "income" }], note.text, [line(note)], "manual"),
     timeline: confirmed<Timeline>({
       kind: "first", opens: Date.parse(opensAt), closes: Date.parse(closesAt),
@@ -105,6 +105,13 @@ const alternateReceipt: Source = {
   text: `${line(receipt).quote}\nIdentity card listed.`,
 }
 
+const amendedClause: Source = { ...clause, rev: 2, policyId: "SL-2", text: clause.text.replace("may", "must") }
+const amendedPeer = caseSources("014", peer.sources[0].text, "SL-2", 2)
+const amendedFocus = caseSources("027", focus.sources[0].text, "SL-2", 2)
+const conflictingClause: Source = {
+  ...clause, rev: 2, text: clause.text + "\nAt first review no omissions may be corrected.",
+}
+
 export const variants: Readonly<Record<Id, Packet>> = {
   base,
   expired: {
@@ -125,4 +132,15 @@ export const variants: Readonly<Record<Id, Packet>> = {
     receipt: receiptFact(alternateReceipt, "other"),
   },
   nickname: { ...base, focus: { ...base.focus, nickname: "Blue folder" } },
+  unconfirmed: { ...base, rule: { state: "pending", why: "Confirm the current practice clause.", refs: [line(clause)] } },
+  must: {
+    ...base, peer: amendedPeer.facts, focus: amendedFocus.facts,
+    sources: [...amendedPeer.sources, ...amendedFocus.sources, receipt, amendedClause],
+    rule: { state: "pending", why: "Confirm the amended practice clause.", refs: [line(amendedClause)] },
+  },
+  conflict: {
+    ...base, sources: base.sources.map(source => source.source === clause.source ? conflictingClause : source),
+    rule: { state: "disputed", why: "The clauses give conflicting instructions.",
+      refs: [line(conflictingClause), line(conflictingClause, 2)] },
+  },
 }
