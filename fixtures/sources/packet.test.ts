@@ -30,7 +30,7 @@ test("exports the exact §6 actual sources with an empty saved-reading list", ()
 
 test("ships the agreed variants with the original evidence still inspectable", () => {
   const base = packet.packet
-  expect(Object.keys(variants)).toEqual(["base", "expired", "omitEntry", "nickname"])
+  expect(Object.keys(variants)).toEqual(["base", "expired", "omitEntry", "nickname", "unconfirmed", "must", "conflict"])
   expect(variants.base).toEqual(base)
   expect(variants.expired.sources).toEqual([...base.sources, expect.objectContaining({
     source: "h27-alt", rev: 1, scope: "simulated", submission: base.focus.submission,
@@ -54,6 +54,21 @@ test("ships the agreed variants with the original evidence still inspectable", (
   })
   expect(variants.omitEntry.focus).toEqual(base.focus)
   expect(variants.nickname).toEqual({ ...base, focus: { ...base.focus, nickname: "Blue folder" } })
+})
+
+test("ships policy amendments as inspectable sources pending confirmation or disputed", () => {
+  const { unconfirmed, must, conflict } = variants
+  expect(unconfirmed.rule).toMatchObject({ state: "pending", refs: [{ source: "p1", rev: 1 }] })
+  expect(must.peer.policy).toMatchObject({ state: "confirmed", value: "SL-2", refs: [{ source: "d14", rev: 2 }] })
+  expect(must.focus.policy).toMatchObject({ state: "confirmed", value: "SL-2", refs: [{ source: "d27", rev: 2 }] })
+  expect(must.rule).toMatchObject({ state: "pending", refs: [{
+    source: "p1", rev: 2, quote: "At first review, when the window is open, applicants missing income proof must correct the omission.",
+  }] })
+  expect(conflict.rule).toMatchObject({ state: "disputed", refs: [
+    { source: "p1", rev: 2, line: 1 },
+    { source: "p1", rev: 2, line: 2, quote: "At first review no omissions may be corrected." },
+  ] })
+  expect(conflict.focus.policy).toEqual(packet.packet.focus.policy)
 })
 
 test("every fact resolves to its exact current source revision", () => {
