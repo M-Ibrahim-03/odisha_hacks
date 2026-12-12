@@ -19,8 +19,8 @@ function ollamaResponse(extraction) {
   })
 }
 
-async function withReader(fetchOllama, run, options = {}) {
-  const server = createReaderServer({ provider: "ollama", fetchOllama, ...options })
+async function withReader(fetchProvider, run, options = {}) {
+  const server = createReaderServer({ provider: "ollama", fetchProvider, ...options })
   const listening = once(server, "listening")
   server.listen(0, "127.0.0.1")
   await listening
@@ -37,6 +37,77 @@ async function withReader(fetchOllama, run, options = {}) {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
   }
 }
+
+const fixtureCredential = "controlled-test-credential"
+
+function geminiResponse(extraction) {
+  return Response.json({
+    object: "interaction", model: "gemini-3.5-flash-lite", status: "completed",
+    steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify(extraction) }] }],
+  })
+}
+
+test("uses Gemini Interactions for a fresh fictional note and checks its exact supporting quote", async () => {
+  const fetchGemini = vi.fn(async () => geminiResponse(baseNote))
+  await withReader(fetchGemini, async post => {
+    const response = await post({ task: "note", excerpt: paraphrase, destination: "gemini" })
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      model: "gemini-3.5-flash-lite", provider: "gemini", claims: [{ quote: paraphrase, start: 0 }],
+      parsed: { task: "note", reason: "missing", doc: "income" },
+    })
+    const [[url, request]] = fetchGemini.mock.calls
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/interactions")
+    expect(new Headers(request.headers).get("x-goog-api-key")).toBe(fixtureCredential)
+    expect(new Headers(request.headers).get("Api-Revision")).toBe("2026-05-20")
+    expect(request.redirect).toBe("error")
+    const body = JSON.parse(request.body)
+    expect(body).toMatchObject({
+      model: "gemini-3.5-flash-lite", store: false, input: JSON.stringify(paraphrase),
+      system_instruction: expect.any(String),
+      response_format: { type: "text", mime_type: "application/json", schema: { additionalProperties: false } },
+    })
+    expect(body).not.toHaveProperty("tools")
+    expect(request.body).not.toContain(fixtureCredential)
+  }, { provider: "gemini", apiKey: fixtureCredential })
+})
+
+test.each([
+  [negation, { reason: "missing" }, { error: "malformed" }, 422],
+  [negation, { reason: "expired", doc: null }, { parsed: { reason: "expired", negatedMissing: true } }, 200],
+  ["Proof was received but the scan is unreadable.", { reason: "unreadable", doc: null },
+    { parsed: { reason: "unreadable" } }, 200],
+  ["Income proof unacceptable.", { reason: "other" }, { parsed: { reason: "uncertain" }, ambiguous: true }, 200],
+  [paraphrase, { quote: "Income certificate missing." }, { error: "notFound" }, 422],
+])("validates Gemini evidence for %s (%j)", async (excerpt, proposed, expected, status) => {
+  const transport = async () => geminiResponse({ ...baseNote, quote: excerpt, ...proposed })
+  await withReader(transport, async post => {
+    const response = await post({ task: "note", excerpt, destination: "gemini" })
+    expect(response.status).toBe(status)
+    expect(await response.json()).toMatchObject(expected)
+  }, { provider: "gemini", apiKey: fixtureCredential })
+})
+
+test("requires a server credential for Gemini and rejects a mismatched destination", async () => {
+  const fetchProvider = vi.fn()
+  await withReader(fetchProvider, async post => {
+    const body = { task: "note", excerpt: paraphrase }
+    expect(await (await post({ ...body, destination: "gemini" })).json()).toEqual({ error: "denied" })
+    expect(await (await post({ ...body, destination: "ollama" })).json()).toEqual({ error: "denied" })
+    expect(fetchProvider).not.toHaveBeenCalled()
+  }, { provider: "gemini" })
+})
+
+test("returns a sanitized denial for Gemini's invalid-key response", async () => {
+  const transport = async () => Response.json({
+    error: { details: [{ reason: "API_KEY_INVALID" }], message: "Private upstream detail" },
+  }, { status: 400 })
+  await withReader(transport, async post => {
+    const response = await post({ task: "note", excerpt: paraphrase, destination: "gemini" })
+    expect(response.status).toBe(403)
+    expect(await response.json()).toEqual({ error: "denied" })
+  }, { provider: "gemini", apiKey: fixtureCredential })
+})
 
 test("returns exact evidence for a new missing paraphrase through POST /api/reader", async () => {
   const fetchOllama = vi.fn(async () => ollamaResponse(baseNote))

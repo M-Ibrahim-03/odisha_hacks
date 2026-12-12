@@ -5,8 +5,8 @@ function object(properties) {
 }
 
 export const noteSchema = object({
-  reason: { enum: reasons },
-  doc: { enum: ["income", "other", null] },
+  reason: { type: "string", enum: reasons },
+  doc: { anyOf: [{ type: "string", enum: ["income", "other"] }, { type: "null" }] },
   multiple: { type: "boolean" },
   negatedMissing: { type: "boolean" },
   ambiguous: { type: "boolean" },
@@ -15,6 +15,7 @@ export const noteSchema = object({
 })
 
 export function matchesSchema(value, schema) {
+  if (schema.anyOf) return schema.anyOf.some(option => matchesSchema(value, option))
   if (schema.enum) return schema.enum.includes(value)
   switch (schema.type) {
     case "object":
@@ -28,6 +29,8 @@ export function matchesSchema(value, schema) {
       return typeof value === "string" && value.length >= schema.minLength && value.length <= schema.maxLength
     case "boolean":
       return typeof value === "boolean"
+    case "null":
+      return value === null
     default:
       return false
   }

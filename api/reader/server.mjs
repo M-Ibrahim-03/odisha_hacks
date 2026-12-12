@@ -49,8 +49,9 @@ async function readInput(request) {
 
 export function createReaderServer({
   provider,
-  model = "qwen2.5:1.5b",
-  fetchOllama = fetch,
+  model,
+  apiKey,
+  fetchProvider = fetch,
   timeoutMs = duration,
 } = {}) {
   let busy = false
@@ -81,7 +82,8 @@ export function createReaderServer({
     const { destination, task, excerpt } = body.input
     if (!provider) return fail(response, "offline")
     if (destination !== provider) return fail(response, "denied")
-    if (provider !== "ollama" || task !== "note") return fail(response, "unsupported")
+    if (task !== "note") return fail(response, "unsupported")
+    if (provider === "gemini" && !apiKey?.trim()) return fail(response, "denied")
     if (busy) return fail(response, "quota")
 
     busy = true
@@ -93,7 +95,7 @@ export function createReaderServer({
     const onClose = () => { if (!response.writableEnded) abort.abort() }
     response.once("close", onClose)
     try {
-      const result = await inferNote(excerpt, model, fetchOllama, abort.signal)
+      const result = await inferNote(excerpt, { provider, model, apiKey, fetchProvider }, abort.signal)
       if (abort.signal.aborted) return
       if (result.error) return fail(response, result.error)
       const { quote, ambiguous, qualifiers, ...note } = result.extraction
@@ -112,8 +114,10 @@ export function createReaderServer({
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const provider = process.env.PAPERSHIELD_READER_PROVIDER
   createReaderServer({
-    provider: process.env.PAPERSHIELD_READER_PROVIDER,
-    model: process.env.OLLAMA_MODEL,
+    provider,
+    model: provider === "gemini" ? process.env.GEMINI_MODEL : process.env.OLLAMA_MODEL,
+    apiKey: provider === "gemini" ? process.env.GEMINI_API_KEY : undefined,
   }).listen(port, host, () => console.log("PaperShield reader listening on http://127.0.0.1:8787/api/reader"))
 }

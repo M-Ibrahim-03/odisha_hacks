@@ -1,4 +1,5 @@
 import { matchesSchema, noteSchema } from "./schema.mjs"
+import { geminiBadRequest, geminiInteractions, geminiOutput, geminiRequest } from "./gemini.mjs"
 
 const ollamaChat = "http://127.0.0.1:11434/api/chat"
 
@@ -11,18 +12,32 @@ const notePrompt = [
   "Copy the exact original excerpt for missing, negation, ambiguity, multiple grounds or qualifiers. For a simple other category quote a complete verbatim phrase that supports the reason and identified document. Use exact substrings for qualifiers, or an empty array.",
 ].join("\n")
 
-export async function inferNote(excerpt, model, fetchOllama, signal) {
+function ollamaRequest(model = "qwen2.5:1.5b", excerpt) {
+  return {
+    headers: { "Content-Type": "application/json" },
+    body: {
+      model, stream: false, format: noteSchema, options: { temperature: 0, num_predict: 1400 },
+      messages: [{ role: "system", content: notePrompt }, { role: "user", content: JSON.stringify(excerpt) }],
+    },
+  }
+}
+
+function ollamaOutput(body) {
+  if (body?.done !== true || body.done_reason !== "stop" || body.message?.role !== "assistant") return null
+  return { model: body.model, text: body.message.content }
+}
+
+export async function inferNote(excerpt, config, signal) {
+  const { provider, model, fetchProvider } = config
+  const hosted = provider === "gemini"
+  const url = hosted ? geminiInteractions : ollamaChat
+  const { headers, body } = hosted
+    ? geminiRequest(config, notePrompt, excerpt, noteSchema)
+    : ollamaRequest(model, excerpt)
   let response
   try {
-    response = await fetchOllama(ollamaChat, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      redirect: "error",
-      body: JSON.stringify({
-        model, stream: false, format: noteSchema, options: { temperature: 0, num_predict: 1400 },
-        messages: [{ role: "system", content: notePrompt }, { role: "user", content: JSON.stringify(excerpt) }],
-      }),
-      signal,
+    response = await fetchProvider(url, {
+      method: "POST", headers, redirect: "error", body: JSON.stringify(body), signal,
     })
   } catch {
     return { error: "offline" }
@@ -31,16 +46,18 @@ export async function inferNote(excerpt, model, fetchOllama, signal) {
     if (response.status === 401 || response.status === 403) return { error: "denied" }
     if (response.status === 408 || response.status === 504) return { error: "timeout" }
     if (response.status === 429) return { error: "quota" }
+    if (hosted && response.status === 400) return { error: await geminiBadRequest(response) }
+    if (hosted && response.status === 404) return { error: "unsupported" }
     return { error: "offline" }
   }
   try {
-    const body = await response.json()
-    if (typeof body.model !== "string" || !body.model.trim() || body.done !== true ||
-      body.done_reason !== "stop" || body.message?.role !== "assistant" ||
-      typeof body.message.content !== "string") return { error: "malformed" }
-    const extraction = JSON.parse(body.message.content)
+    const payload = await response.json()
+    const output = hosted ? geminiOutput(payload) : ollamaOutput(payload)
+    if (typeof output?.model !== "string" || !output.model.trim() ||
+      typeof output.text !== "string") return { error: "malformed" }
+    const extraction = JSON.parse(output.text)
     if (!matchesSchema(extraction, noteSchema)) return { error: "malformed" }
-    return { model: body.model, extraction }
+    return { model: output.model, extraction }
   } catch {
     return { error: "malformed" }
   }
