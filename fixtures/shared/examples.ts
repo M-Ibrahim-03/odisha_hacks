@@ -1,59 +1,5 @@
-import type {
-  CaseFacts, Fact, Findings, NonEmpty, Origin, Ref, Review, Source, Submission, Timeline,
-} from "../../src/contracts"
-
-// Temporary §6 literals for A1 and B1. Replace the packet with B's sources at the join.
-const decisionAt = "2026-12-11T10:00:00+05:30"
-const issued = "2026-12-10T10:00:00+05:30"
-const opens = "2026-12-09T09:00:00+05:30"
-const closes = "2026-12-12T12:00:00+05:30"
-
-function line({ source, rev, text }: Source, number: 1 | 2 = 1): Ref {
-  const start = number === 1 ? 0 : text.indexOf("\n") + 1
-  const quote = text.split("\n")[number - 1]
-  return { source, rev, line: number, page: null, quote, start, end: start + quote.length }
-}
-
-function fact<T>(value: T, raw: string, refs: NonEmpty<Ref>, origin: Origin = "record"): Fact<T> {
-  return { state: "confirmed", value, raw, refs, origin }
-}
-
-function record(id: "014" | "027", text: string) {
-  const prior = id === "014"
-  const suffix = prior ? "14" : "27"
-  const submission: Submission = { caseId: id, version: `${id}-v1` }
-  const meta = { rev: 1, scope: "actual", policyId: "SL-1", submission } as const
-  const action = prior ? "Returned for correction" : "Permanent rejection proposed"
-  const status = prior ? "historical" : "proposed"
-  const note: Source = { ...meta, kind: "note", source: "n" + suffix, text }
-  const decision: Source = {
-    ...meta, kind: "record", source: "d" + suffix,
-    text: `${submission.version} / Practice grant / 2026 / Desk A / SL-1\n${action} / ${status} / ${decisionAt}`,
-  }
-  const history: Source = {
-    ...meta, kind: "history", source: "h" + suffix,
-    text: `First review\nWindow ${opens} to ${closes}`,
-  }
-  const header = line(decision)
-  const outcome = line(decision, 2)
-  const facts: CaseFacts = {
-    id, submission, nickname: "Case " + id,
-    scheme: fact("Practice grant", "Practice grant", [header]),
-    cycle: fact("2026", "2026", [header]),
-    office: fact("Desk A", "Desk A", [header]),
-    policy: fact("SL-1", "SL-1", [header]),
-    note: { source: note.source, rev: 1 },
-    grounds: fact([{ reason: "missing", doc: "income" }], text, [line(note)], "manual"),
-    timeline: fact({ kind: "first", opens: Date.parse(opens), closes: Date.parse(closes) },
-      history.text, [line(history), line(history, 2)]),
-    decision: {
-      action: fact(prior ? "return" : "reject", action, [outcome]),
-      status: fact(status, status, [outcome]),
-      at: fact(Date.parse(decisionAt), decisionAt, [outcome]),
-    },
-  }
-  return { facts, note, history, decision }
-}
+import type { Findings, Ref, Review } from "../../src/contracts"
+import { manualPacket, withExpiredNotice, withoutIncomeEntry } from "./prepared"
 
 type Example = "base" | "expired" | "omitEntry" | "nickname"
 type ManualView = Omit<Review, "graph">
@@ -96,23 +42,11 @@ function manualView(id: Example): ManualView {
     message: "Manual review · Fictional cases · Simulation",
   }
   if (id === "expired") {
-    const sent = "2026-12-10T12:00:00+05:30"
-    const deadline = "2026-12-11T09:00:00+05:30"
-    const history: Source = {
-      source: "h27-alt", rev: 1, kind: "history", scope: "simulated",
-      submission: packet.focus.submission, policyId: "SL-1",
-      text: `Final notice expired\nIssued ${sent} / deadline ${deadline}`,
-    }
-    const blockers = [line(history), line(history, 2)] as const
-    const timeline = fact<Timeline>({
-      kind: "later", complete: true,
-      notices: [{ issued: Date.parse(sent), deadline: Date.parse(deadline), opportunity: "correction" }],
-    }, history.text, blockers, "simulation")
+    const expired = withExpiredNotice(packet)
+    const blockers = expired.focus.timeline.refs
     return {
       ...preview, count: 1,
-      packet: {
-        ...packet, sources: [...packet.sources, history], focus: { ...packet.focus, timeline },
-      },
+      packet: expired,
       simulation: {
         baseId, change: { kind: id }, before: "First review", after: "Final notice expired",
         affected: ["Q1", "Q3"], previous: [findings.Q1, findings.Q3],
@@ -133,23 +67,11 @@ function manualView(id: Example): ManualView {
     }
   }
   if (id === "omitEntry") {
-    const receipt: Source = {
-      source: "r27-alt", rev: 1, kind: "receipt", scope: "simulated",
-      submission: packet.focus.submission, policyId: null,
-      text: `Receipt 027-v1 | ${issued}\nIdentity card listed.`,
-    }
-    const header = line(receipt)
-    const inventory = line(receipt, 2)
-    const at = Date.parse(issued)
+    const omitted = withoutIncomeEntry(packet)
+    const [header, inventory] = omitted.receipt.refs
     return {
       ...preview, count: 1,
-      packet: {
-        ...packet, sources: [...packet.sources, receipt],
-        receipt: fact({
-          forSubmission: packet.focus.submission, issued: at, header, inventory,
-          entries: [{ doc: "other", at, ref: inventory }],
-        }, receipt.text, [header, inventory], "simulation"),
-      },
+      packet: omitted,
       simulation: {
         baseId, change: { kind: id }, before: "Income certificate listed.", after: inventory.quote,
         affected: ["Q2"], previous: [findings.Q2],
@@ -182,40 +104,28 @@ function manualView(id: Example): ManualView {
 }
 
 function baseline(): ManualView {
-  const a = record("014", "Income certificate missing.")
-  const b = record("027", "No proof of family income attached.")
-  const receipt: Source = {
-    source: "r27", rev: 1, kind: "receipt", scope: "actual",
-    submission: b.facts.submission, policyId: null,
-    text: `Receipt 027-v1 | ${issued}\nIncome certificate listed.`,
-  }
-  const clause: Source = {
-    source: "p1", rev: 1, kind: "clause", scope: "actual", submission: null, policyId: "SL-1",
-    text: "At first review, when the window is open, applicants missing income proof may correct the omission.",
-  }
-  const header = line(receipt)
-  const inventory = line(receipt, 2)
-  const at = Date.parse(issued)
+  const packet = manualPacket()
+  const evidence = ({ grounds, scheme, decision }: Review["packet"]["focus"]) =>
+    [...grounds.refs, ...scheme.refs, ...decision.at.refs]
+  const { peer, focus } = packet
   const findings: Findings = {
     Q1: {
       id: "Q1", scope: "actual", status: "different", blockers: [],
       why: "The same stated reason and review history led to different actions.",
       next: "What explains the difference in treatment?",
-      support: [a, b].flatMap(r => [line(r.note), line(r.decision), line(r.decision, 2),
-        line(r.history), line(r.history, 2)]),
+      support: [...evidence(peer), ...peer.timeline.refs, ...evidence(focus), ...focus.timeline.refs],
     },
     Q2: {
       id: "Q2", scope: "actual", status: "verify", blockers: [],
       why: "The receipt lists the income certificate reported missing.",
       next: "Was the attachment available at review? Check the upload log.",
-      support: [line(b.note), line(b.decision), line(b.decision, 2), header, inventory],
+      support: [...evidence(focus), ...packet.receipt.refs],
     },
     Q3: {
       id: "Q3", scope: "actual", status: "permitted", blockers: [],
       why: "The fictional first-review rule permits correction while the window is open.",
       next: "Check whether to offer correction.",
-      support: [line(b.note), line(b.decision), line(b.decision, 2), line(b.history),
-        line(b.history, 2), line(clause)],
+      support: [...evidence(focus), ...focus.timeline.refs, ...packet.rule.refs],
     },
   }
   return {
@@ -223,17 +133,6 @@ function baseline(): ManualView {
     view: "review", scope: "actual", message: "Manual review · Fictional cases",
     allowed: ["select", "simulate", "reset"], selected: null, jobs: {}, examples: [],
     speech: null, provider: null, simulation: null, count: 2, findings,
-    packet: {
-      peer: a.facts, focus: b.facts,
-      sources: [a.note, a.decision, a.history, b.note, b.decision, b.history, receipt, clause],
-      receipt: fact({
-        forSubmission: b.facts.submission, issued: at, header, inventory,
-        entries: [{ doc: "income", at, ref: inventory }],
-      }, receipt.text, [header, inventory]),
-      rule: fact({
-        policyId: "SL-1", reason: "missing", doc: "income", stage: "first", window: "open",
-        action: "correct", modality: "may",
-      }, clause.text, [line(clause)], "manual"),
-    },
+    packet,
   }
 }
