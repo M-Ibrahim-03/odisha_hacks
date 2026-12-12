@@ -1,12 +1,8 @@
 import { useRef, useState } from "react"
 import type { CaseFacts, ExperienceProps, Ref, Review } from "../contracts"
+import { modes, Reader } from "./Reader"
 
 type ReviewProps = { snapshot: Review; dispatch: ExperienceProps["dispatch"] }
-
-const modes = {
-  manual: "Manual review", live: "Live AI reading", saved: "Saved AI reading",
-  mixed: "Mixed readings", unresolved: "Reading unresolved", local: "Local text check",
-}
 
 const comparison = {
   different: "Different treatment", excluded: "Comparison withdrawn",
@@ -44,36 +40,15 @@ function HistoryChange({ snapshot, dispatch }: ReviewProps) {
   </div>
 }
 
-function Proposal({ record, snapshot, dispatch }: ReviewProps & { record: CaseFacts }) {
-  const job = snapshot.jobs[record.note.source]
-  if (job?.state !== "proposed") return null
-  const { session, source, rev, request, mode, candidate, excerpt } = job.reading
-  if (session !== snapshot.session || source !== record.note.source || rev !== record.note.rev ||
-    candidate.task !== "note" || !snapshot.packet.sources.some(s =>
-      s.source === source && s.rev === rev && s.text === excerpt)) return null
-  return <div className="proposal">
-    <p>{modes[mode]} · Proposed</p>
-    <p>{candidate.doc === "income" ? "Income proof" : "Document"} · {candidate.reason}</p>
-    {snapshot.allowed.includes("confirm") && <button className="primary" onClick={() =>
-      dispatch({ type: "confirm", token: { session, source, rev, request } })
-    }>Confirm reading</button>}
-  </div>
-}
-
 function Note({ record, snapshot, dispatch }: ReviewProps & { record: CaseFacts }) {
-  const { note, decision, timeline, grounds } = record
-  const source = snapshot.packet.sources.find(s => s.source === note.source && s.rev === note.rev)
-  const ref = grounds.state === "confirmed" && grounds.refs.find(r =>
-    r.source === note.source && r.rev === note.rev && source?.text.slice(r.start, r.end) === r.quote)
+  const { note, decision, timeline } = record
+  const source = snapshot.packet.sources.find(s => s.kind === "note" && s.source === note.source && s.rev === note.rev)
   const { action, status } = decision
   return <article className="folder">
     <h2>Case {record.id}</h2>
     <div className="slip">
-      <div className="eyebrow">Reviewer note</div>
-      <blockquote>{source && ref
-        ? <>{source.text.slice(0, ref.start)}<mark>{ref.quote}</mark>{source.text.slice(ref.end)}</>
-        : source?.text ?? "Note unavailable"}</blockquote>
-      <Proposal record={record} snapshot={snapshot} dispatch={dispatch} />
+      {source ? <Reader key={snapshot.session + ":" + source.source}
+        record={record} snapshot={snapshot} dispatch={dispatch} source={source} /> : "Note unavailable"}
       <p className="history" data-changed={timeline.state === "confirmed" && timeline.origin === "simulation"}>
         {timeline.state === "confirmed" ? timeline.refs[0].quote : timeline.why}
       </p>
@@ -119,7 +94,7 @@ function Findings({ snapshot }: { snapshot: Review }) {
   return <aside className="findings" aria-label="Review findings">
     <h2 aria-live="polite">{count === 2 ? "Two questions" : count === 1
       ? snapshot.simulation ? "One question remains" : "One question"
-      : "No open questions"}</h2>
+      : Q1.status === "context" || Q2.status === "context" ? "Awaiting review" : "No open questions"}</h2>
     <section data-status={Q1.status}>
       <h3>{comparison[Q1.status]}</h3>
       <p>{Q1.why}</p>
@@ -170,6 +145,8 @@ export function Experience({ snapshot, dispatch }: ExperienceProps) {
           </svg>
         </div>
         <Receipt snapshot={snapshot} dispatch={dispatch} />
+        {snapshot.allowed.includes("reset") &&
+          <button className="reset" onClick={() => dispatch({ type: "reset" })}>Reset replay</button>}
       </div>
       <Findings snapshot={snapshot} />
     </div>
