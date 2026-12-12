@@ -1,7 +1,7 @@
 import { createServer } from "node:http"
 import { pathToFileURL } from "node:url"
-import { checkNote, resolveSpan } from "../../src/reader/evidence.mjs"
-import { inferNote } from "./provider.mjs"
+import { checkClause, checkNote, resolveSpan, schemaVersion } from "../../src/reader/evidence.mjs"
+import { infer } from "./provider.mjs"
 
 const host = "127.0.0.1"
 const port = 8787
@@ -82,7 +82,6 @@ export function createReaderServer({
     const { destination, task, excerpt } = body.input
     if (!provider) return fail(response, "offline")
     if (destination !== provider) return fail(response, "denied")
-    if (task !== "note") return fail(response, "unsupported")
     if (provider === "gemini" && !apiKey?.trim()) return fail(response, "denied")
     if (busy) return fail(response, "quota")
 
@@ -95,15 +94,18 @@ export function createReaderServer({
     const onClose = () => { if (!response.writableEnded) abort.abort() }
     response.once("close", onClose)
     try {
-      const result = await inferNote(excerpt, { provider, model, apiKey, fetchProvider }, abort.signal)
+      const result = await infer(task, excerpt, { provider, model, apiKey, fetchProvider }, abort.signal)
       if (abort.signal.aborted) return
       if (result.error) return fail(response, result.error)
-      const { quote, ambiguous, qualifiers, ...note } = result.extraction
+      const { quote, ambiguous, qualifiers, ...fields } = result.extraction
       const span = resolveSpan(excerpt, { quote, start: null })
       if (typeof span === "string") return fail(response, span)
       const claims = [{ quote, start: span.start }]
-      const checked = checkNote({ parsed: { task, ...note }, ambiguous, qualifiers, claims }, excerpt)
+      const output = { parsed: { task, ...fields }, ambiguous, qualifiers, claims }
+      const checked = task === "note" ? checkNote(output, excerpt) : checkClause(output, excerpt)
       if (!checked) return fail(response, "malformed")
+      response.setHeader("X-PaperShield-Prompt-Version", result.promptVersion)
+      response.setHeader("X-PaperShield-Schema-Version", schemaVersion)
       send(response, 200, { model: result.model, provider, claims, qualifiers, ...checked })
     } finally {
       clearTimeout(deadline)

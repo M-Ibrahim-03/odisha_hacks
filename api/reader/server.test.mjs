@@ -4,6 +4,7 @@ import { createReaderServer } from "./server.mjs"
 
 const paraphrase = "The packet came without proof of household earnings."
 const negation = "The certificate is not missing. It is expired."
+const clause = "At first review, when the window is open, applicants missing income proof may correct the omission."
 const baseNote = {
   reason: "missing", doc: "income", multiple: false, negatedMissing: false,
   ambiguous: false, qualifiers: [], quote: paraphrase,
@@ -250,5 +251,25 @@ test("aborts inference when the requester disconnects and allows the next job", 
     await rejected
     await cancelled.promise
     expect((await post(body)).status).toBe(200)
+  })
+})
+
+test.each([
+  [clause, "may", false],
+  [clause.replace("may", "must"), "must", false],
+  [clause.replace("may", "must"), "may", true],
+  [clause.replace("omission.", "omission unless there was already a rejection."), "may", true],
+  [clause + " They must correct it after final notice.", "may", true],
+])("keeps policy advice bounded by the complete practice clause %s", async (excerpt, modality, conflict) => {
+  const rule = { reason: "missing", doc: "income", stage: "first", window: "open", action: "correct", modality }
+  await withReader(async () => ollamaResponse({
+    rule, conflict: false, ambiguous: false, qualifiers: [], quote: excerpt,
+  }), async post => {
+    const response = await post({ task: "clause", excerpt, destination: "ollama" })
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      ambiguous: conflict, claims: [{ quote: excerpt, start: 0 }],
+      parsed: { task: "clause", rule: conflict ? null : rule, conflict },
+    })
   })
 })
