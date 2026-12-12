@@ -2,14 +2,16 @@
 import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { packet } from "../../fixtures/sources"
+import { locate } from "../reader"
 import { Shell } from "./Shell"
 
-const container = document.createElement("div")
+const host = document.createElement("div")
 let root: ReturnType<typeof createRoot>
 
 beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
-  root = createRoot(container)
+  root = createRoot(host)
   await act(() => root.render(<Shell />))
 })
 
@@ -18,33 +20,41 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-test("the development shell shows two manual questions and the original evidence", () => {
-  const text = container.textContent
-  expect(text).toContain("Manual review · Fictional cases")
-  expect(text).toContain("Case 014 · Returned for correction")
-  expect(text).toContain("Income certificate missing.")
-  expect(text).toContain("Case 027 · Permanent rejection proposed")
-  expect(text).toContain("No proof of family income attached.")
-  expect(text).toContain("Income certificate listed.")
-  expect(text).toContain("2 questions")
-  expect(text).toContain("Different treatment")
-  expect(text).toContain("Attachment listed")
-  expect(text).toContain("Fictional practice policy")
-})
+async function click(label: string) {
+  const control = [...host.querySelectorAll("button")].find(button => button.textContent?.includes(label))
+  expect(control, label).toBeDefined()
+  await act(() => control!.click())
+}
 
-test("developers can inspect each prepared example without mixing its evidence", async () => {
-  async function choose(label: string) {
-    const button = [...container.querySelectorAll("button")].find(b => b.textContent === label)
-    expect(button, label).toBeDefined()
-    await act(() => button!.click())
-    return container.textContent
-  }
-  expect(await choose("Expired history")).toContain("Comparison withdrawn")
-  expect(container.textContent).toContain("1 question")
-  expect(container.textContent).toContain("Income certificate listed.")
-  expect(await choose("Omitted entry")).toContain("Identity card listed.")
-  expect(container.textContent).not.toContain("Comparison withdrawn")
-  expect(await choose("Nickname")).toContain("Blue folder")
-  expect(container.textContent).toContain("2 questions")
-  expect(await choose("Baseline")).not.toContain("Simulation")
+test("the joined manual replay uses A1 controls and keeps B1's receipt through expiry and Undo", async () => {
+  expect(packet.saved).toEqual([])
+  const source = packet.packet.sources.find(s => s.source === "r27")
+  if (!source) throw new Error("Missing B1 receipt source")
+  const quote = "Income certificate listed."
+  expect(locate(source, { quote, start: null })).toEqual({
+    source: "r27", rev: 1, start: 43, end: 69, page: null, line: 2, quote,
+  })
+  expect(host.textContent).toContain("Manual review")
+  expect(host.textContent).toContain("Income certificate missing.")
+  expect(host.textContent).toContain("No proof of family income attached.")
+  expect(host.textContent).toContain("Two questions")
+  await click("Inspect receipt")
+  const receipt = host.querySelector("button.receipt")
+  expect(receipt?.getAttribute("aria-expanded")).toBe("true")
+  const selectedReceipt = receipt?.textContent
+  expect(selectedReceipt).toContain("Line 2")
+  expect(selectedReceipt).toContain(quote)
+
+  await click("Test another explanation")
+  await click("Final notice expired")
+  expect(host.textContent).toContain("One question remains")
+  expect(host.textContent).toContain("Comparison withdrawn")
+  expect(host.textContent).toContain("Attachment listed")
+  expect(host.querySelector("button.receipt")?.textContent).toBe(selectedReceipt)
+
+  await click("Undo")
+  expect(host.textContent).toContain("Two questions")
+  expect(host.textContent).toContain("Different treatment")
+  expect(host.textContent).not.toContain("Final notice expired")
+  expect(host.querySelector("button.receipt")?.textContent).toBe(selectedReceipt)
 })
