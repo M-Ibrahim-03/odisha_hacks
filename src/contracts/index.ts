@@ -123,6 +123,7 @@ export type Simulation = {
 }
 export type Draft = { id: Id; caseId: Id; baseId: Id; text: string; refs: NonEmpty<Ref>; canCopy: boolean }
 export type Intent =
+  | FileIntent
   | { type: "open" | "reset" | "undo" | "actual" | "draft" | "closeDraft" }
   | { type: "select"; q: Q; node: Id | null; ref: Ref | null }
   | { type: "loadExample"; id: Id }
@@ -136,7 +137,7 @@ export type Intent =
   | { type: "copy"; draftId: Id }
 export type Common = {
   session: Id; baseId: Id; build: Id; allowed: readonly Intent["type"][]
-  speech: null
+  speech: SpeechView | null
   mode: Mode | "unresolved" | "mixed"; message: string | null
 }
 export type Review = Common & {
@@ -148,8 +149,55 @@ export type Review = Common & {
 export type StudentView = Common & {
   view: "student"; scope: "actual"; draft: Draft; sources: readonly Source[]
 }
-export type Snapshot = Review | StudentView
+export type Snapshot = Review | StudentView | FileView
 export type ExperienceProps = { snapshot: Snapshot; dispatch: (event: Intent) => void }
 export type Evaluation = { findings: Findings; graph: Graph; count: 0 | 1 | 2 }
 export type Session = { get: () => Snapshot; dispatch: ExperienceProps["dispatch"];
   subscribe: (listener: () => void) => () => void; dispose: () => void }
+
+// Document Check and optional speech use a separate workspace.
+export type Slot = "marks" | "income"
+export type D = "D1" | "D2" | "D3" | "D4" | "D5"
+export type Fields = { student: string; father: string; roll: string }
+export type SampleFile = "marks" | "pending" | "other" | "match" | "above"
+export type PageToken = Token & { slot: Slot }
+export type PageInput = { sample: SampleFile } | { picked: File }
+export type PageFailure = "oversize" | "encrypted" | "damaged" | "pages" | "noText"
+  | "format" | "timeout" | "cancelled"
+export type LocalField = { raw: string; ref: Ref; disputed: boolean }
+export type EvidencePage = {
+  token: PageToken; source: Source
+  kind: "marks" | "certificate" | "acknowledgement" | "unclear"
+  cues: readonly Ref[]; fields: Partial<Record<keyof Fields | "annual", LocalField>>
+  issues: readonly string[]
+}
+export type PageResult = { ok: true; page: EvidencePage }
+  | { ok: false; token: PageToken; error: PageFailure }
+export type ReadPage = (input: PageInput, token: PageToken, signal: AbortSignal) => Promise<PageResult>
+export type SlotState = { state: "empty" } | { state: "reading"; token: PageToken }
+  | { state: "error"; error: PageFailure } | { state: "ready"; page: EvidencePage }
+export type FileCheck = {
+  id: D; state: "match" | "needsFile" | "review" | "waiting" | "below" | "at" | "above"
+  refs: readonly Ref[]; dependsOn: readonly D[]; explanation: string; next: string
+}
+export type FileView = Common & {
+  view: "files"; scope: "actual"; form: Fields; formSource: Source; limitSource: Source
+  slots: Record<Slot, SlotState>; checks: Record<D, FileCheck>; firstAction: D | null
+}
+export type FileIntent =
+  | { type: "openFiles" | "sampleFiles" | "checkFiles" | "clearFiles" | "exitFiles" }
+  | { type: "field"; name: keyof Fields; value: string }
+  | { type: "replaceFile"; slot: Slot; value: PageInput }
+  | { type: "removeFile"; slot: Slot }
+  | { type: "challengeField"; token: PageToken; name: keyof Fields | "annual" }
+  | { type: "inspectFile"; check: D; ref: Ref }
+export type FieldRequest = { task: "fields"; sample: SampleFile; packetVersion: Id; destination: "gemini" }
+export type FieldResult = { ok: true; token: PageToken; claims: Partial<Record<keyof Fields | "annual", Ref>> }
+  | { ok: false; token: PageToken; error: Failure }
+export type SpeechKey = "replace" | "names" | "log" | "preview"
+export type SpeechRequest = { key: SpeechKey; language: "en-IN" | "hi-IN" }
+export type SpeechView = SpeechRequest & {
+  text: string; state: "idle" | "loading" | "playing" | "unavailable"
+}
+export type VoiceIntent = { type: "listen"; request: SpeechRequest } | { type: "stop" }
+export type Speak = (request: SpeechRequest, signal: AbortSignal) => Promise<Blob>
