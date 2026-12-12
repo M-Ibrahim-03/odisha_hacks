@@ -1,56 +1,20 @@
 import type {
-  Candidate, Failure, Locator, NonEmpty, Read, Reason, Ref, Result, Source, WireIn, WireOut,
+  Candidate, Failure, Locator, NonEmpty, Read, Ref, Replay, RequestRead, Result, Source, WireIn, WireOut,
 } from "../contracts"
+import { packet } from "../../fixtures/sources"
+import { checkClause, checkNote, reasons, resolveSpan, schemaVersion } from "./evidence.mjs"
 
 export function locate(source: Source, claim: Locator): Ref | Failure {
-  const { text } = source
-  const { quote } = claim
-  if (quote.length === 0) return "notFound"
-
-  const start = claim.start ?? text.indexOf(quote)
-  const end = start + quote.length
-  if (!Number.isSafeInteger(start) || start < 0 || end > text.length ||
-    text.slice(start, end) !== quote ||
-    splitsSurrogatePair(text, start) || splitsSurrogatePair(text, end)) {
-    return "notFound"
-  }
-
-  if (claim.start === null && text.indexOf(quote, start + 1) !== -1) {
-    return "ambiguousSpan"
-  }
-
-  return {
-    source: source.source,
-    rev: source.rev,
-    start,
-    end,
-    line: 1 + (text.slice(0, start).match(/\n/g)?.length ?? 0),
-    page: null,
-    quote,
-  }
+  const span = resolveSpan(source.text, claim)
+  return typeof span === "string" ? span : { ...span, source: source.source, rev: source.rev }
 }
 
-function splitsSurrogatePair(text: string, offset: number): boolean {
-  const before = text.charCodeAt(offset - 1)
-  const after = text.charCodeAt(offset)
-  return before >= 0xD800 && before <= 0xDBFF && after >= 0xDC00 && after <= 0xDFFF
-}
+type Transport = { output: unknown; capturedElapsedMs?: number } | Failure
 
-export const read: Read = async (input, signal) => {
-  const started = performance.now()
-  const { session, source, rev, request, task, mode, excerpt, policyId, provider } = input
-  const token = { session, source, rev, request }
-  const elapsed = () => Math.round(performance.now() - started)
-  const fail = (error: Failure): Result => ({ ok: false, ...token, error, elapsedMs: elapsed() })
-  if (signal.aborted) return fail("cancelled")
-  if (mode === "saved") return fail("notFound")
-  if (provider === null) return fail("offline")
-  if (excerpt.length < 1 || excerpt.length > 800) return fail("malformed")
-
+async function liveOutput(body: WireIn, signal: AbortSignal): Promise<Transport> {
   const deadline = AbortSignal.timeout(8000)
   const abort = AbortSignal.any([signal, deadline])
-  const body: WireIn = { task, excerpt, destination: provider }
-
+  const failure = (fallback: Failure): Failure => signal.aborted ? "cancelled" : deadline.aborted ? "timeout" : fallback
   let response: Response
   try {
     response = await fetch("/api/reader", {
@@ -61,64 +25,105 @@ export const read: Read = async (input, signal) => {
       signal: abort,
     })
   } catch {
-    return fail(signal.aborted ? "cancelled" : deadline.aborted ? "timeout" : "offline")
+    return failure("offline")
   }
-  if (signal.aborted) return fail("cancelled")
-  if (deadline.aborted) return fail("timeout")
-  if (!response.ok) return fail(responseFailure(response.status))
-
-  let output: unknown
+  if (abort.aborted) return failure("offline")
+  if (!response.ok) return failure(await responseFailure(response))
   try {
-    output = await response.json()
+    const output: unknown = await response.json()
+    return abort.aborted ? failure("offline") : { output }
   } catch {
-    return fail(signal.aborted ? "cancelled" : deadline.aborted ? "timeout" : "malformed")
+    return failure("malformed")
   }
-  if (signal.aborted) return fail("cancelled")
-  if (deadline.aborted) return fail("timeout")
-  if (!isWireOut(output) || output.provider !== provider || output.parsed.task !== task) {
-    return fail("malformed")
-  }
-
-  const current: Source = {
-    source, rev, text: excerpt, kind: task, scope: "actual", policyId, submission: null,
-  }
-  const [first, ...remaining] = output.claims
-  const firstRef = locate(current, first)
-  if (typeof firstRef === "string") return fail(firstRef)
-  const refs: [Ref, ...Ref[]] = [firstRef]
-  for (const claim of remaining) {
-    const ref = locate(current, claim)
-    if (typeof ref === "string") return fail(ref)
-    refs.push(ref)
-  }
-  const candidate = candidateFrom(output, refs, excerpt, policyId)
-  if (candidate === null) return fail("malformed")
-  return { ok: true, reading: {
-    ...token, task, excerpt, mode, candidate, ambiguous: output.ambiguous,
-    model: output.model, provider, elapsedMs: elapsed(),
-  } }
 }
+
+function savedOutput(replay: Replay, input: RequestRead): Transport {
+  const captures = replay.saved.filter(item => item.source === input.source && item.task === input.task)
+  if (captures.length === 0) return "notFound"
+  const current = replay.packet.sources.find(source => source.source === input.source)
+  if (replay.packetVersion !== packet.packetVersion || current?.rev !== input.rev ||
+    current.kind !== input.task || current.policyId !== input.policyId || current.text !== input.excerpt ||
+    current.scope !== "actual") return "version"
+  const matching = captures.filter(item => item.rev === input.rev && item.excerpt === input.excerpt)
+  if (matching.length !== 1) return matching.length === 0 ? "version" : "malformed"
+  const [capture] = matching
+  if (capture.review !== "confirmed" || capture.correction !== null) return "notFound"
+  if (capture.schemaVersion !== schemaVersion) return "version"
+  if (!Number.isSafeInteger(capture.capturedAt) || capture.capturedAt <= 0 ||
+    !Number.isSafeInteger(capture.elapsedMs) || capture.elapsedMs < 0 || !capture.promptVersion.trim()) {
+    return "malformed"
+  }
+  return { output: capture.response, capturedElapsedMs: capture.elapsedMs }
+}
+
+export function createReader(replay: Replay): Read {
+  return async (input, signal) => {
+    const started = performance.now()
+    const { session, source, rev, request, task, mode, excerpt, policyId, provider } = input
+    const token = { session, source, rev, request }
+    const elapsed = () => Math.round(performance.now() - started)
+    const fail = (error: Failure): Result => ({ ok: false, ...token, error, elapsedMs: elapsed() })
+    if (signal.aborted) return fail("cancelled")
+    if (excerpt.length < 1 || excerpt.length > 800) return fail("malformed")
+
+    const transport = mode === "saved" ? savedOutput(replay, input)
+      : provider === null ? "offline" : await liveOutput({ task, excerpt, destination: provider }, signal)
+    if (signal.aborted) return fail("cancelled")
+    if (typeof transport === "string") return fail(transport)
+    const { output, capturedElapsedMs } = transport
+    if (!isWireOut(output) || (mode === "live" && output.provider !== provider) ||
+      output.parsed.task !== task) return fail("malformed")
+
+    const current: Source = {
+      source, rev, text: excerpt, kind: task, scope: "actual", policyId, submission: null,
+    }
+    const [first, ...remaining] = output.claims
+    const firstRef = locate(current, first)
+    if (typeof firstRef === "string") return fail(firstRef)
+    const refs: [Ref, ...Ref[]] = [firstRef]
+    for (const claim of remaining) {
+      const ref = locate(current, claim)
+      if (typeof ref === "string") return fail(ref)
+      refs.push(ref)
+    }
+    const candidate = candidateFrom(output, refs, excerpt, policyId)
+    if (candidate === null) return fail("malformed")
+    return { ok: true, reading: {
+      ...token, task, excerpt, mode, candidate,
+      ambiguous: candidate.task === "note" ? candidate.reason === "uncertain" : candidate.conflict,
+      model: output.model, provider: output.provider, elapsedMs: capturedElapsedMs ?? elapsed(),
+    } }
+  }
+}
+
+export const read = createReader(packet)
 
 function candidateFrom(
-  { parsed, qualifiers }: WireOut, refs: NonEmpty<Ref>, excerpt: string, policyId: string | null,
+  { parsed, qualifiers, ambiguous }: WireOut, refs: NonEmpty<Ref>, excerpt: string, policyId: string | null,
 ): Candidate | null {
-  const citesWholeExcerpt = refs.some(ref => ref.quote === excerpt)
   if (parsed.task === "note") {
-    if (parsed.reason === "missing" && parsed.negatedMissing) return null
-    if ((parsed.reason === "missing" || parsed.negatedMissing || qualifiers.length > 0) &&
-      !citesWholeExcerpt) return null
-    return { ...parsed, qualifiers, refs }
+    const checked = checkNote({ parsed, qualifiers, claims: refs, ambiguous }, excerpt)
+    return checked && { ...checked.parsed, qualifiers, refs }
   }
-  if (parsed.rule && (parsed.conflict || policyId === null || !citesWholeExcerpt)) return null
-  const proposal = parsed.rule && policyId !== null ? { ...parsed.rule, policyId } : null
-  return { task: "clause", proposal, conflict: parsed.conflict, qualifiers, refs }
+  const checked = checkClause({ parsed, qualifiers, claims: refs, ambiguous }, excerpt)
+  if (!checked || (checked.parsed.rule && policyId === null)) return null
+  const proposal = checked.parsed.rule && policyId !== null ? { ...checked.parsed.rule, policyId } : null
+  return { task: "clause", proposal, conflict: checked.parsed.conflict, qualifiers, refs }
 }
 
-function responseFailure(status: number): Failure {
-  switch (status) {
-    case 400: case 422: return "malformed"
+async function responseFailure(response: Response): Promise<Failure> {
+  switch (response.status) {
+    case 422: {
+      const body: unknown = await response.json().catch(() => null)
+      if (hasFields(body, ["error"]) && (body.error === "notFound" || body.error === "ambiguousSpan")) {
+        return body.error
+      }
+      return "malformed"
+    }
+    case 400: case 413: case 415: return "malformed"
     case 401: case 403: return "denied"
     case 408: case 504: return "timeout"
+    case 405: case 501: return "unsupported"
     case 429: return "quota"
     default: return "offline"
   }
@@ -130,9 +135,7 @@ function hasFields<K extends string>(value: unknown, fields: readonly K[]):
     Object.keys(value).length === fields.length && fields.every(key => Object.hasOwn(value, key))
 }
 
-const reasons: ReadonlySet<unknown> = new Set<Reason>([
-  "missing", "unreadable", "expired", "present", "other", "uncertain",
-])
+const knownReasons: ReadonlySet<unknown> = new Set(reasons)
 
 function isWireOut(value: unknown): value is WireOut {
   if (!hasFields(value, ["model", "provider", "claims", "ambiguous", "qualifiers", "parsed"]) ||
@@ -147,7 +150,7 @@ function isWireOut(value: unknown): value is WireOut {
 
   const parsed = value.parsed
   if (hasFields(parsed, ["task", "reason", "doc", "multiple", "negatedMissing"])) {
-    return parsed.task === "note" && reasons.has(parsed.reason) &&
+    return parsed.task === "note" && knownReasons.has(parsed.reason) &&
       (parsed.doc === null || parsed.doc === "income" || parsed.doc === "other") &&
       typeof parsed.multiple === "boolean" && typeof parsed.negatedMissing === "boolean"
   }
