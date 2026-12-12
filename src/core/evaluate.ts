@@ -43,6 +43,10 @@ function sameHistory(a: ReviewHistory, b: ReviewHistory): boolean {
   })
 }
 
+function unique(refs: readonly Ref[]): readonly Ref[] {
+  return [...new Map(refs.map(ref => [JSON.stringify([ref.source, ref.rev, ref.start, ref.end]), ref])).values()]
+}
+
 function resolve(packet: Packet, scope: Scope, input: CaseFacts) {
   const record = resolveCase(packet, scope, input)
   const { decision, grounds, timeline } = record
@@ -57,7 +61,10 @@ function resolve(packet: Packet, scope: Scope, input: CaseFacts) {
 type Case = ReturnType<typeof resolve>
 
 function compare(a: Case, b: Case, scope: Scope): Findings["Q1"] {
-  const support = [a, b].flatMap(c => [...c.refs, ...c.record.timeline.refs])
+  const support = [a, b].flatMap(c => unique([
+    ...c.refs, ...c.record.cycle.refs, ...c.record.office.refs, ...c.record.policy.refs,
+    ...c.record.decision.action.refs, ...c.record.decision.status.refs, ...c.record.timeline.refs,
+  ]))
   const common = { id: "Q1", scope, support, blockers: [] } as const
   const fields = ["scheme", "cycle", "office", "policy"] as const
   const mismatch = fields.find(key => value(a.record[key]) && value(b.record[key]) &&
@@ -93,7 +100,7 @@ function compare(a: Case, b: Case, scope: Scope): Findings["Q1"] {
 }
 
 function receipt(c: Case, packet: Packet, scope: Scope): Findings["Q2"] {
-  const common = { id: "Q2", scope, support: c.refs, blockers: [] } as const
+  const common = { id: "Q2", scope, support: unique([...c.refs, ...c.record.decision.status.refs]), blockers: [] } as const
   const context = { ...common, status: "context", why: "The receipt check lacks confirmed evidence.",
     next: "Verify the note, proposal and receipt." } as const
   const record = value(packet.receipt)
@@ -114,7 +121,7 @@ function receipt(c: Case, packet: Packet, scope: Scope): Findings["Q2"] {
   if (record.issued > at) return mismatch
   const entries = record.entries.filter(entry => entry.doc === ground.doc)
   const match = entries.find(entry => valid(entry.ref) && Number.isFinite(entry.at) && entry.at <= at)
-  if (match) return { ...common, status: "verify", support: [...c.refs, record.header, match.ref],
+  if (match) return { ...common, status: "verify", support: unique([...common.support, record.header, match.ref]),
     why: "The receipt lists the attachment reported missing.",
     next: "Was the attachment available at review? Check the upload log." }
   if (entries.some(e => !valid(e.ref) || !Number.isFinite(e.at)) || !valid(record.inventory)) return context
@@ -126,7 +133,12 @@ function receipt(c: Case, packet: Packet, scope: Scope): Findings["Q2"] {
 function policy(c: Case, packet: Packet, scope: Scope): Findings["Q3"] {
   const { rule: fact } = packet
   const rule = value(fact)
-  const valid = rule && fact.refs.every(ref => current(packet, scope, ref, "clause", null) &&
+  if (fact.state === "pending") {
+    const support = fact.refs.filter(ref => current(packet, scope, ref, "clause", null))
+    return { id: "Q3", status: "await", scope, support, blockers: [], why: fact.why,
+      next: "Confirm the current practice clause." }
+  }
+  const valid = rule && fact.refs.length > 0 && fact.refs.every(ref => current(packet, scope, ref, "clause", null) &&
     packet.sources.find(s => s.source === ref.source)?.policyId === rule.policyId)
   const common = { id: "Q3", scope, support: [...c.refs, ...(valid ? fact.refs : [])], blockers: [] } as const
   if (!valid || !rule || rule.policyId !== value(c.record.policy) || !c.ground || !c.history) {
