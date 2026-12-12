@@ -66,6 +66,16 @@ test("rejects a missing proposal supported only by a word in a negated note", as
     new AbortController().signal)).resolves.toMatchObject({ ...token, ok: false, error: "malformed" })
 })
 
+test("rejects a missing proposal even when it quotes the full negation", async () => {
+  const excerpt = "The certificate is not missing. It is expired."
+  vi.stubGlobal("fetch", async () => Response.json({
+    ...response, claims: [{ quote: excerpt, start: 0 }],
+  }))
+  await expect(read({ ...input, excerpt }, new AbortController().signal)).resolves.toMatchObject({
+    ...token, ok: false, error: "malformed",
+  })
+})
+
 test("rejects a response for the wrong task or destination", async () => {
   const signal = new AbortController().signal
   vi.stubGlobal("fetch", async () => Response.json({ ...response, provider: "gemini" }))
@@ -116,5 +126,12 @@ test("keeps cancellation and a missing server distinct", async () => {
   vi.stubGlobal("fetch", async () => new Response(null, { status: 404 }))
   await expect(read(input, new AbortController().signal)).resolves.toMatchObject({
     ...token, ok: false, error: "offline",
+  })
+})
+
+test("preserves a typed HTTP evidence failure and leaves the request eligible for manual recovery", async () => {
+  vi.stubGlobal("fetch", async () => Response.json({ error: "ambiguousSpan" }, { status: 422 }))
+  await expect(read(input, new AbortController().signal)).resolves.toMatchObject({
+    ...token, ok: false, error: "ambiguousSpan",
   })
 })

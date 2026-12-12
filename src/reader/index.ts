@@ -1,39 +1,11 @@
 import type {
-  Candidate, Failure, Locator, NonEmpty, Read, Reason, Ref, Result, Source, WireIn, WireOut,
+  Candidate, Failure, Locator, NonEmpty, Read, Ref, Result, Source, WireIn, WireOut,
 } from "../contracts"
+import { checkNote, reasons, resolveSpan } from "./evidence.mjs"
 
 export function locate(source: Source, claim: Locator): Ref | Failure {
-  const { text } = source
-  const { quote } = claim
-  if (quote.length === 0) return "notFound"
-
-  const start = claim.start ?? text.indexOf(quote)
-  const end = start + quote.length
-  if (!Number.isSafeInteger(start) || start < 0 || end > text.length ||
-    text.slice(start, end) !== quote ||
-    splitsSurrogatePair(text, start) || splitsSurrogatePair(text, end)) {
-    return "notFound"
-  }
-
-  if (claim.start === null && text.indexOf(quote, start + 1) !== -1) {
-    return "ambiguousSpan"
-  }
-
-  return {
-    source: source.source,
-    rev: source.rev,
-    start,
-    end,
-    line: 1 + (text.slice(0, start).match(/\n/g)?.length ?? 0),
-    page: null,
-    quote,
-  }
-}
-
-function splitsSurrogatePair(text: string, offset: number): boolean {
-  const before = text.charCodeAt(offset - 1)
-  const after = text.charCodeAt(offset)
-  return before >= 0xD800 && before <= 0xDBFF && after >= 0xDC00 && after <= 0xDFFF
+  const span = resolveSpan(source.text, claim)
+  return typeof span === "string" ? span : { ...span, source: source.source, rev: source.rev }
 }
 
 export const read: Read = async (input, signal) => {
@@ -65,7 +37,10 @@ export const read: Read = async (input, signal) => {
   }
   if (signal.aborted) return fail("cancelled")
   if (deadline.aborted) return fail("timeout")
-  if (!response.ok) return fail(responseFailure(response.status))
+  if (!response.ok) {
+    const error = await responseFailure(response)
+    return fail(signal.aborted ? "cancelled" : deadline.aborted ? "timeout" : error)
+  }
 
   let output: unknown
   try {
@@ -94,31 +69,38 @@ export const read: Read = async (input, signal) => {
   const candidate = candidateFrom(output, refs, excerpt, policyId)
   if (candidate === null) return fail("malformed")
   return { ok: true, reading: {
-    ...token, task, excerpt, mode, candidate, ambiguous: output.ambiguous,
+    ...token, task, excerpt, mode, candidate,
+    ambiguous: output.ambiguous || (candidate.task === "note" && candidate.reason === "uncertain"),
     model: output.model, provider, elapsedMs: elapsed(),
   } }
 }
 
 function candidateFrom(
-  { parsed, qualifiers }: WireOut, refs: NonEmpty<Ref>, excerpt: string, policyId: string | null,
+  { parsed, qualifiers, ambiguous }: WireOut, refs: NonEmpty<Ref>, excerpt: string, policyId: string | null,
 ): Candidate | null {
   const citesWholeExcerpt = refs.some(ref => ref.quote === excerpt)
   if (parsed.task === "note") {
-    if (parsed.reason === "missing" && parsed.negatedMissing) return null
-    if ((parsed.reason === "missing" || parsed.negatedMissing || qualifiers.length > 0) &&
-      !citesWholeExcerpt) return null
-    return { ...parsed, qualifiers, refs }
+    const checked = checkNote({ parsed, qualifiers, claims: refs, ambiguous }, excerpt)
+    return checked && { ...checked.parsed, qualifiers, refs }
   }
   if (parsed.rule && (parsed.conflict || policyId === null || !citesWholeExcerpt)) return null
   const proposal = parsed.rule && policyId !== null ? { ...parsed.rule, policyId } : null
   return { task: "clause", proposal, conflict: parsed.conflict, qualifiers, refs }
 }
 
-function responseFailure(status: number): Failure {
-  switch (status) {
-    case 400: case 422: return "malformed"
+async function responseFailure(response: Response): Promise<Failure> {
+  switch (response.status) {
+    case 422: {
+      const body: unknown = await response.json().catch(() => null)
+      if (hasFields(body, ["error"]) && (body.error === "notFound" || body.error === "ambiguousSpan")) {
+        return body.error
+      }
+      return "malformed"
+    }
+    case 400: case 413: case 415: return "malformed"
     case 401: case 403: return "denied"
     case 408: case 504: return "timeout"
+    case 405: case 501: return "unsupported"
     case 429: return "quota"
     default: return "offline"
   }
@@ -130,9 +112,7 @@ function hasFields<K extends string>(value: unknown, fields: readonly K[]):
     Object.keys(value).length === fields.length && fields.every(key => Object.hasOwn(value, key))
 }
 
-const reasons: ReadonlySet<unknown> = new Set<Reason>([
-  "missing", "unreadable", "expired", "present", "other", "uncertain",
-])
+const knownReasons: ReadonlySet<unknown> = new Set(reasons)
 
 function isWireOut(value: unknown): value is WireOut {
   if (!hasFields(value, ["model", "provider", "claims", "ambiguous", "qualifiers", "parsed"]) ||
@@ -147,7 +127,7 @@ function isWireOut(value: unknown): value is WireOut {
 
   const parsed = value.parsed
   if (hasFields(parsed, ["task", "reason", "doc", "multiple", "negatedMissing"])) {
-    return parsed.task === "note" && reasons.has(parsed.reason) &&
+    return parsed.task === "note" && knownReasons.has(parsed.reason) &&
       (parsed.doc === null || parsed.doc === "income" || parsed.doc === "other") &&
       typeof parsed.multiple === "boolean" && typeof parsed.negatedMissing === "boolean"
   }
