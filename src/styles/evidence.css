@@ -1,0 +1,153 @@
+.second-look {
+  & .intro h1 { font-size: clamp(2.05em, 3.55vw, 3.1em); }
+  & .review-actions, & .delta, & .history-change {
+    display: flex;
+    align-items: center;
+    gap: .6em;
+    font-size: .97em;
+  }
+  & .review-actions { flex-shrink: 0; }
+  & .history-change { position: relative; }
+  & .choices {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + .4em);
+    right: 0;
+    width: max-content;
+    display: grid;
+    padding: .4em;
+    border: 1px solid var(--rule);
+    border-radius: .5em;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  & .choices button { border: none; text-align: left; }
+  & .choices button:hover { background: #eaf0ff; }
+  & .map-toggle[aria-pressed=true] { background: var(--ink); color: white; }
+  & .change-caption { margin-left: 1em; font-weight: 400; }
+  & .change-caption strong { color: var(--rust); }
+  & .delta { flex-wrap: wrap; }
+  & .delta div { flex-basis: 100%; background: var(--paper); padding: 1em; }
+  & .delta button, & .policy button:not(.primary), & .findings h3 button {
+    padding: .2em 0;
+    color: #1238cd;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+  & .delta, & .reset { margin-top: -.85em; }
+  & .findings section { padding: .5em 0 .75em; }
+  & .findings section:first-of-type { min-height: 8.8em; }
+  & .findings h3 button {
+    color: inherit; text-decoration: none; font-weight: inherit;
+  }
+  & .findings h3 button::after { content: " ↗" / ""; font-size: .8em; }
+  & .findings h3 button:hover { text-decoration: underline; }
+  & .findings footer { padding-top: .7em; }
+  & .policy .eyebrow { margin-bottom: .4em; }
+  & .policy blockquote, & .linked-quote blockquote {
+    font-size: 1.27em;
+    line-height: 1.3;
+    text-wrap: wrap;
+  }
+  & .policy .primary { margin-right: 1em; }
+  & .citations { display: flex; gap: .35em; flex-wrap: wrap; margin-top: .65em; }
+  & .citations button { font: .79em/1.3 var(--mono); padding: .55em; min-height: 34px; }
+  & .citations button[aria-pressed=true] { background: var(--ink); color: white; }
+  & .linked-quote {
+    flex-basis: 100%;
+    min-width: 0;
+    padding: .85em;
+    background: #edf3ff;
+    border-left: .2em solid var(--blue);
+  }
+  & .map { display: grid; gap: 1em; }
+  & .path-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.36fr) 18% minmax(0, 1fr);
+    align-items: center;
+    color: var(--blue);
+  }
+  & .source-stack { display: grid; gap: 1em; }
+  & .source-slip, & .junction {
+    display: grid;
+    gap: .2em;
+    position: relative;
+    text-align: left;
+    min-height: 5.9em;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--rule);
+    border-radius: .35em;
+    background: var(--paper);
+    color: var(--ink);
+    padding: .8em 1.2em;
+    align-content: center;
+  }
+  & .source-slip[data-kind=history] {
+    border: .44em solid var(--blue);
+    padding-block: .37em;
+    border-radius: .7em;
+    min-height: 5.9em;
+  }
+  & .map-receipt { position: relative; }
+  & .map .receipt { width: 100%; padding: .85em 1em .7em 2.2em; display: block; }
+  & .map .receipt-line { font-size: 1.35em; }
+  & .map .inspect { display: block; padding: .45em 0 0; border: 0; font-size: .86em; }
+  & .source-slip mark {
+    justify-self: start;
+    font: bold italic 1.35em/1.05 var(--serif);
+    letter-spacing: -.02em;
+    white-space: pre-wrap;
+  }
+  & .map button:is(:hover, [aria-pressed=true]) {
+    background: #edf3ff;
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+  & .path-row svg { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+  & .path-row path {
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  & .junction { padding: 1.15em; }
+  & .junction strong { font: bold 1.5em/1.1 var(--serif); letter-spacing: -.03em; }
+  & .junction span { color: var(--blue); font-size: .95em; }
+  & .junction::before, & .source-slip::after, & .map-receipt::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - .36em);
+    left: -.46em;
+    width: .65em;
+    height: .65em;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 2px solid white;
+  }
+  & .source-slip::after, & .map-receipt::after { left: auto; right: -.65em; }
+  & .path-row:not([data-state=active]) {
+    & path { stroke-dashoffset: 1; }
+    & .junction span { color: var(--rust); }
+    & .source-slip::after, & .junction::before, & .map-receipt::after { background: #767681; }
+    & .junction { border-style: dashed; border-color: #767681; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .path-row path { transition: stroke-dashoffset 250ms ease-out; }
+  }
+  @media (max-width: 1100px) {
+    & .choices { right: auto; left: 0; }
+    & .review-actions { flex-wrap: wrap; max-width: 100%; }
+  }
+  @media (max-width: 720px) {
+    & .change-caption { display: block; margin: .25em 0; }
+    & .path-row { grid-template-columns: minmax(0, 1fr); gap: .75em; padding-left: .8em; }
+    & .path-row svg, & .source-slip::after, & .map-receipt::after { display: none; }
+    & .path-row { border-left: 2px dashed #858698; }
+    & .path-row[data-state=active] { border-left: 3px solid var(--blue); }
+    & .junction { padding: .7em 1em; }
+    & .citations button { min-height: 44px; }
+  }
+}

@@ -1,0 +1,136 @@
+.second-look {
+  --amber: #884700;
+  & .slip { padding: 1.15em 1.35em; }
+  & .reader { padding-bottom: .45em; }
+  & .intro { margin: 1.1em 0; }
+  & .slip, & .findings {
+    background: linear-gradient(115deg, #fffcf6, #fffefa 55%, #fcf7ef);
+    border-radius: .25em;
+  }
+  & .pair svg { top: 8.25em; }
+  & .pair:not([data-link]) svg { display: none; }
+  & .pair:has(.proposal, textarea, .processing, .failure, .request) {
+    align-items: start;
+  }
+  & .slip .eyebrow { padding-left: 1.4em; font-size: .7em; }
+  & .note-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .35em;
+  }
+  & .reader blockquote { min-height: 2.2em; margin-bottom: .24em; }
+  & .note-tools {
+    display: flex;
+    align-items: center;
+    gap: 0 1.35em;
+    flex-wrap: wrap;
+    font-size: .9em;
+    line-height: 1.25;
+  }
+  & .note-heading span {
+    display: inline-flex;
+    align-items: center;
+    gap: .45em;
+    color: #414653;
+    font-weight: 600;
+    font-size: .82em;
+  }
+  & .note-heading span::before {
+    content: "";
+    width: .5em;
+    height: .5em;
+    background: currentColor;
+    border-radius: 50%;
+  }
+  & [data-mode="unresolved"] .note-heading span, & .failure { color: var(--amber); }
+  & [data-mode="live"] .note-heading span { color: #087553; }
+  & [data-mode="saved"] .note-heading span { color: #1238cd; }
+  & .reader .note-tools button { min-height: 36px; }
+  & .reader .note-tools button:first-child { color: var(--ink); }
+  & .evidence { gap: 1.2em; }
+  & .receipt { padding-block: 1em; }
+  & .reset { font-size: .9em; }
+  & .reader button:not(.primary), & .reset {
+    border: none;
+    color: #1138cc;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+    padding: .35em 0;
+  }
+  & .reader button:not(.primary):hover, & .reset:hover { color: var(--ink); }
+  & .reset { align-self: flex-start; margin-top: -1.2em; }
+  & .reader :is(textarea, select) {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: .55em;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #747684;
+    border-radius: .35em;
+    resize: vertical;
+  }
+  & .reader > textarea {
+    margin: .65em 0 .2em;
+    font: italic 1.35em/1.15 var(--serif);
+    min-height: 4em;
+  }
+  & .reader :is(textarea, select, input):focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  & .reader :disabled { opacity: .55; cursor: not-allowed; }
+  & .reader :is(.request, .proposal, .correction, .processing, .failure) {
+    font-size: .93em;
+    line-height: 1.4;
+  }
+  & .reader .proposal, & .consent, & .correction form {
+    padding: .75em 0 .4em;
+    border-top: 1px solid var(--rule);
+  }
+  & .proposal strong, & .consent strong { display: block; font-size: 1.2em; }
+  & .reader p { margin-bottom: .35em; }
+  & .locator {
+    color: #51525e;
+    font: .9em/1.4 var(--mono);
+    white-space: pre-wrap;
+  }
+  & .reader .primary { padding: .5em .85em; margin: .35em 1em .35em 0; }
+  & .consent pre {
+    padding-left: .75em;
+    border-left: 3px solid var(--blue);
+    font: 1em/1.45 var(--mono);
+    white-space: pre-wrap;
+    margin: .7em 0;
+  }
+  & .correction label { display: block; margin-top: .55em; font-weight: 600; }
+  & .correction :is(select, textarea) { font-weight: 400; margin-top: .35em; }
+  & .categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em; }
+  & .processing { font-weight: 600; color: var(--blue); }
+  & .processing::before {
+    content: "";
+    display: inline-block;
+    vertical-align: -.1em;
+    margin-right: .5em;
+    width: .85em;
+    height: .85em;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .processing::before { animation: reading 850ms linear infinite; }
+  }
+  @media (max-width: 720px) {
+    & .reader :is(textarea, input, select, button) { scroll-margin-top: 7rem; }
+    & .reader .note-tools { font-size: .95em; }
+    & .note-heading span { padding-left: 1.25em; }
+    & .reader .note-tools button { min-height: 44px; }
+    & .categories { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+@keyframes reading { to { transform: rotate(1turn); } }

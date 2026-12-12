@@ -1,12 +1,10 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { CaseFacts, ExperienceProps, Ref, Review } from "../contracts"
-
-type ReviewProps = { snapshot: Review; dispatch: ExperienceProps["dispatch"] }
-
-const modes = {
-  manual: "Manual review", live: "Live AI reading", saved: "Saved AI reading",
-  mixed: "Mixed readings", unresolved: "Reading unresolved", local: "Local text check",
-}
+import { Reader } from "./Reader"
+import { Landing, Masthead } from "./Landing"
+import { Policy } from "./Policy"
+import { Student } from "./Student"
+import { Evidence, Question, type ReviewProps } from "./Evidence"
 
 const comparison = {
   different: "Different treatment", excluded: "Comparison withdrawn",
@@ -20,60 +18,60 @@ const attachment = {
 function HistoryChange({ snapshot, dispatch }: ReviewProps) {
   const [choosing, setChoosing] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
+  const { simulation, allowed } = snapshot
   function cancel() {
     setChoosing(false)
     trigger.current?.focus()
   }
-  const { simulation, allowed } = snapshot
-  if (simulation) {
-    return <div className="history-change">
-      <span>{simulation.before} → <strong>{simulation.after}</strong></span>
-      {allowed.includes("undo") && <button onClick={() => dispatch({ type: "undo" })}>Undo</button>}
-    </div>
-  }
-  if (!allowed.includes("simulate")) return null
+  if (!allowed.includes("simulate") && !allowed.includes("undo")) return null
   return <div className="history-change" onKeyDown={event => {
     if (choosing && event.key === "Escape") cancel()
   }}>
-    {choosing && <button onClick={cancel}>Cancel</button>}
-    <button ref={trigger} className="primary" onClick={() => {
-      if (!choosing) return setChoosing(true)
-      setChoosing(false)
-      dispatch({ type: "simulate", change: { kind: "expired" } })
-    }}>{choosing ? "Final notice expired" : "Test another explanation"}</button>
+    {(!simulation || choosing || allowed.includes("undo")) &&
+      <button ref={trigger} className="primary" onClick={() => {
+        if (choosing) {
+          cancel()
+          dispatch({ type: "simulate", change: { kind: "expired" } })
+        } else if (simulation) dispatch({ type: "undo" })
+        else setChoosing(true)
+      }}>{choosing ? "Final notice expired" : simulation ? "Undo" : "Test another explanation"}</button>}
+    {simulation && !choosing && allowed.includes("simulate") &&
+      <button onClick={() => { setChoosing(true); trigger.current?.focus() }}>Change again</button>}
+    {choosing && <div className="choices">
+      <button onClick={() => {
+        cancel()
+        dispatch({ type: "simulate", change: { kind: "omitEntry" } })
+      }}>Receipt without the entry</button>
+      <button onClick={() => {
+        cancel()
+        dispatch({ type: "simulate", change: { kind: "nickname", value: "Blue folder" } })
+      }}>Display name only</button>
+      <button onClick={cancel}>Cancel</button>
+    </div>}
   </div>
 }
 
-function Proposal({ record, snapshot, dispatch }: ReviewProps & { record: CaseFacts }) {
-  const job = snapshot.jobs[record.note.source]
-  if (job?.state !== "proposed") return null
-  const { session, source, rev, request, mode, candidate, excerpt } = job.reading
-  if (session !== snapshot.session || source !== record.note.source || rev !== record.note.rev ||
-    candidate.task !== "note" || !snapshot.packet.sources.some(s =>
-      s.source === source && s.rev === rev && s.text === excerpt)) return null
-  return <div className="proposal">
-    <p>{modes[mode]} · Proposed</p>
-    <p>{candidate.doc === "income" ? "Income proof" : "Document"} · {candidate.reason}</p>
-    {snapshot.allowed.includes("confirm") && <button className="primary" onClick={() =>
-      dispatch({ type: "confirm", token: { session, source, rev, request } })
-    }>Confirm reading</button>}
+function Delta({ snapshot, dispatch }: ReviewProps) {
+  const [open, setOpen] = useState(false)
+  const { simulation, allowed } = snapshot
+  if (!simulation) return null
+  return <div className="delta">
+    <button aria-expanded={open} onClick={() => setOpen(!open)}>What changed?</button>
+    {allowed.includes("actual") && <button onClick={() => dispatch({ type: "actual" })}>Back to actual case</button>}
+    {open && <div>{simulation.previous.map(f =>
+      <p key={f.id}><strong>Before · {f.id}</strong> {f.why}</p>)}</div>}
   </div>
 }
 
 function Note({ record, snapshot, dispatch }: ReviewProps & { record: CaseFacts }) {
-  const { note, decision, timeline, grounds } = record
-  const source = snapshot.packet.sources.find(s => s.source === note.source && s.rev === note.rev)
-  const ref = grounds.state === "confirmed" && grounds.refs.find(r =>
-    r.source === note.source && r.rev === note.rev && source?.text.slice(r.start, r.end) === r.quote)
+  const { note, decision, timeline } = record
+  const source = snapshot.packet.sources.find(s => s.kind === "note" && s.source === note.source && s.rev === note.rev)
   const { action, status } = decision
   return <article className="folder">
     <h2>Case {record.id}</h2>
     <div className="slip">
-      <div className="eyebrow">Reviewer note</div>
-      <blockquote>{source && ref
-        ? <>{source.text.slice(0, ref.start)}<mark>{ref.quote}</mark>{source.text.slice(ref.end)}</>
-        : source?.text ?? "Note unavailable"}</blockquote>
-      <Proposal record={record} snapshot={snapshot} dispatch={dispatch} />
+      {source ? <Reader key={snapshot.session + ":" + source.source}
+        record={record} snapshot={snapshot} dispatch={dispatch} source={source} /> : "Note unavailable"}
       <p className="history" data-changed={timeline.state === "confirmed" && timeline.origin === "simulation"}>
         {timeline.state === "confirmed" ? timeline.refs[0].quote : timeline.why}
       </p>
@@ -114,52 +112,60 @@ function Receipt({ snapshot, dispatch }: ReviewProps) {
   </button>
 }
 
-function Findings({ snapshot }: { snapshot: Review }) {
-  const { count, findings: { Q1, Q2, Q3 } } = snapshot
+function Findings({ snapshot, dispatch }: ReviewProps) {
+  const { count, findings: { Q1, Q2 } } = snapshot
   return <aside className="findings" aria-label="Review findings">
     <h2 aria-live="polite">{count === 2 ? "Two questions" : count === 1
       ? snapshot.simulation ? "One question remains" : "One question"
-      : "No open questions"}</h2>
-    <section data-status={Q1.status}>
-      <h3>{comparison[Q1.status]}</h3>
-      <p>{Q1.why}</p>
-      <strong>{Q1.next}</strong>
-    </section>
-    <section data-status={Q2.status}>
-      <h3>{attachment[Q2.status]}</h3>
-      <p>{Q2.why}</p>
-      <strong>{Q2.next}</strong>
-    </section>
-    <footer>
-      <h3 className="eyebrow">Fictional practice policy</h3>
-      <p>{Q3.why}</p>
-    </footer>
+      : Q1.status === "context" || Q2.status === "context" ? "Awaiting review" : "No open questions"}</h2>
+    <Question snapshot={snapshot} dispatch={dispatch} q="Q1" title={comparison[Q1.status]} />
+    <Question snapshot={snapshot} dispatch={dispatch} q="Q2" title={attachment[Q2.status]} />
+    <Policy snapshot={snapshot} dispatch={dispatch} />
   </aside>
 }
 
 export function Experience({ snapshot, dispatch }: ExperienceProps) {
+  const [map, setMap] = useState(false)
+  const previous = useRef(snapshot.view)
+  const title = useRef<HTMLHeadingElement>(null)
+  const draft = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (previous.current === "student" && draft.current) draft.current.focus()
+    else if (previous.current !== snapshot.view) title.current?.focus()
+    previous.current = snapshot.view
+  }, [snapshot.view])
+  if (snapshot.view === "landing") return <Landing snapshot={snapshot} dispatch={dispatch} />
+  if (snapshot.view === "student") return <Student key={snapshot.session + ":" + snapshot.draft.id}
+    snapshot={snapshot} dispatch={dispatch} />
   if (snapshot.view !== "review") return null
   const { packet, findings, simulation } = snapshot
   const { peer, focus } = packet
   const link = snapshot.graph.edges.find(edge => edge.q === "Q1")
+  const hasGraph = snapshot.allowed.includes("select") && snapshot.graph.edges.length > 0
   return <main className="second-look">
-    <header>
-      <div className="brand">PaperShield <span>Second Look</span></div>
-      <div>{modes[snapshot.mode]} · Fictional cases</div>
-    </header>
+    <Masthead mode={snapshot.mode} />
     <div className="intro">
       <div>
-        <h1>{findings.Q1.status === "different"
+        <h1 ref={title} tabIndex={-1}>{findings.Q1.status === "different"
           ? <>Same stated reason. <em>Different outcomes.</em></>
           : simulation?.change.kind === "expired" && findings.Q1.status === "excluded"
             ? <>The cases just <em>diverged.</em></>
             : "Compare the recorded reasons"}</h1>
-        <p>{simulation ? "Simulation · One fact changed" : "Review history"}</p>
+        <p>{simulation ? <>Simulation · {simulation.affected.length ? "One fact changed" : "Questions unchanged"}
+          <span className="change-caption">{simulation.before} → <strong>{simulation.after}</strong></span></>
+          : "Review history"}</p>
       </div>
-      <HistoryChange key={snapshot.baseId} snapshot={snapshot} dispatch={dispatch} />
+      <div className="review-actions">
+        <HistoryChange key={snapshot.baseId} snapshot={snapshot} dispatch={dispatch} />
+        {hasGraph && <button className="map-toggle" aria-pressed={map} onClick={() => setMap(!map)}>
+          {map ? "Reviewer notes" : "Evidence map"}
+        </button>}
+      </div>
     </div>
     <div className="review-grid">
       <div className="evidence">
+        {map && hasGraph ? <Evidence snapshot={snapshot} dispatch={dispatch}
+          receipt={<Receipt snapshot={snapshot} dispatch={dispatch} />} /> : <>
         <div className="pair" data-link={link?.state}>
           <Note record={peer} snapshot={snapshot} dispatch={dispatch} />
           <Note record={focus} snapshot={snapshot} dispatch={dispatch} />
@@ -170,8 +176,16 @@ export function Experience({ snapshot, dispatch }: ExperienceProps) {
           </svg>
         </div>
         <Receipt snapshot={snapshot} dispatch={dispatch} />
+        </>}
+        {simulation && <Delta key={simulation.change.kind} snapshot={snapshot} dispatch={dispatch} />}
+        <div className="review-foot">
+          {snapshot.allowed.includes("reset") &&
+            <button className="reset" onClick={() => dispatch({ type: "reset" })}>Reset replay</button>}
+          {snapshot.scope === "actual" && !simulation && snapshot.allowed.includes("draft") &&
+            <button ref={draft} onClick={() => dispatch({ type: "draft" })}>Draft verification request</button>}
+        </div>
       </div>
-      <Findings snapshot={snapshot} />
+      <Findings snapshot={snapshot} dispatch={dispatch} />
     </div>
   </main>
 }
